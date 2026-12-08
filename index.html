@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>南麻布 202 · 3D 户型</title>
+<title>3D 户型</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e6e0;
@@ -45,8 +45,10 @@
   .grab { display: none; }
   /* 编辑开关：默认浏览模式，家具不能动；点了「编辑」才放开 */
   #modeBar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: 8px; }
-  #modeBar button { padding: 8px 18px; border-radius: 999px; font-size: 13px; white-space: nowrap; min-height: 0;
+  #modeBar button, #modeBar a { padding: 8px 18px; border-radius: 999px; font-size: 13px; white-space: nowrap; min-height: 0;
     box-shadow: 0 2px 8px rgba(70,55,30,.18); }
+  #scopeLink { background: #fff; border: 1px solid #c9c3b6; color: inherit; text-decoration: none; }
+  #scopeLink:hover { background: #f3f0ea; }
   /* 室内漫游：站位按钮、前进后退、提示；漫游时不显示标签，电脑端收起两侧面板 */
   #walkSpots, #walkPad, #walkTip { display: none; position: fixed; z-index: 4; }
   #walkSpots { top: 58px; left: 50%; transform: translateX(-50%); gap: 6px; padding: 4px;
@@ -142,8 +144,7 @@
 
 <div id="top" class="panel">
   <button class="grab" aria-label="收起面板"></button>
-  <h1>南麻布 202 · 3D 户型 <button class="fold" data-fold="top">收起</button></h1>
-  <p class="intro">卧室 315 × 308 cm ＋ 阳台 · 宜家 UTESPELARE 160×80 主桌 ＋ 兰雍主机推车 ＋ 东墙 3×3 收纳格 · VDSL 进户</p>
+  <h1><span id="modelTitle">3D 户型</span> <button class="fold" data-fold="top">收起</button></h1>
   <div class="sec" data-sec="view">
   <h2>视角</h2>
   <div class="grid">
@@ -151,93 +152,55 @@
     <button class="card" data-view="top" data-ic="v-top"><span class="nm">俯视</span></button>
     <button class="card" data-view="inside" data-ic="v-inside"><span class="nm">室内</span></button>
     <button class="card" data-view="desk" data-ic="v-desk"><span class="nm">桌面</span></button>
-    <button class="card" data-view="balcony" data-ic="v-balcony"><span class="nm">从阳台看</span></button>
-    <button class="card" data-view="all" data-ic="v-all"><span class="nm">全屋</span></button>
+    <button class="card" data-view="balcony" data-full-room data-ic="v-balcony"><span class="nm">从阳台看</span></button>
+    <button class="card" data-view="all" data-full-room data-ic="v-all"><span class="nm">全屋</span></button>
     <button class="card" data-view="seat" data-ic="v-seat"><span class="nm">座位</span></button>
     <button class="card" data-view="under" data-ic="v-under"><span class="nm">桌下</span></button>
     <button class="card" data-view="bay" data-ic="v-bay"><span class="nm">主机推车</span></button>
     <button class="card" data-view="back" data-ic="v-back"><span class="nm">墙后看桌</span></button>
-    <button class="card" data-view="hall" data-ic="l-down"><span class="nm">走廊</span></button>
-    <button class="card" data-view="kitchen" data-ic="l-kitchen"><span class="nm">厨房</span></button>
-    <button class="card" data-view="bath" data-ic="l-bath"><span class="nm">浴室</span></button>
-    <button class="card" data-view="entry" data-ic="l-entry"><span class="nm">玄关</span></button>
+    <button class="card" data-view="hall" data-full-room data-ic="l-down"><span class="nm">走廊</span></button>
+    <button class="card" data-view="kitchen" data-full-room data-ic="l-kitchen"><span class="nm">厨房</span></button>
+    <button class="card" data-view="bath" data-full-room data-ic="l-bath"><span class="nm">浴室</span></button>
+    <button class="card" data-view="entry" data-full-room data-ic="l-entry"><span class="nm">玄关</span></button>
   </div>
-  <h2>显示 <small>东墙：电视 / 投影二选一</small></h2>
+  <h2>显示</h2>
   <div class="grid">
     <button class="card on" id="btnWall" data-ic="d-wall"><span class="nm">墙体自动隐藏</span></button>
-    <button class="card on" id="btnLabel" data-ic="d-label"><span class="nm">标签</span></button>
     <button class="card on" id="btnAO" data-ic="d-ao"><span class="nm">环境光遮蔽</span></button>
     <button class="card" id="btnChair" data-ic="f-chair"><span class="nm">主椅：拉出</span></button>
     <button class="card" id="btnBed" data-ic="d-bedtable"><span class="nm">床上桌：关</span></button>
     <button class="card on" id="btnTV" data-ic="d-tv"><span class="nm">电视模式</span></button>
     <button class="card" id="btnProj" data-ic="d-proj"><span class="nm">投影模式</span></button>
   </div>
-  <p id="eastInfo" class="hint" style="margin-top:6px"></p>
   <p class="touch-tip">触屏：单指拖动转视角，双指捏合缩放、双指拖动平移。</p>
   </div>
 
   <div class="sec" data-sec="room">
-  <h2>门 <small>点卡片或直接点门</small><span class="acts"><button class="mini" id="doorsOpen">全开</button><button class="mini" id="doorsClose">全关</button></span></h2>
+  <h2>门<span class="acts"><button class="mini" id="doorsOpen">全开</button><button class="mini" id="doorsClose">全关</button></span></h2>
   <div class="grid" id="doorCards"></div>
-  <h2>灯 <small>点卡片或灯具开关</small></h2>
+  <h2>灯</h2>
   <div class="grid" id="lightCards"></div>
-  <h2>家具 <small>卧室</small></h2>
-  <div class="sub">已摆放：点卡片或点家具选中，选中后按住拖动</div>
-  <p class="hint view-only">现在是浏览模式。点画面上方的「编辑」后，才能选中、拖动、添加或删除家具。</p>
+  <h2>家具</h2>
   <div class="grid edit-only" id="furnPlaced"></div>
   <div id="furnBar" class="edit-only">
     <button class="mini" id="furnRot" disabled>旋转 90°</button>
     <button class="mini" id="furnDel" disabled>删除</button>
     <span id="furnInfo"></span>
   </div>
-  <div class="sub">添加：点一下放到卧室空位，再拖到想要的位置</div>
   <div class="grid edit-only" id="furnCat"></div>
   <div class="row edit-only"><button id="btnRoomReset">恢复默认（家具 / 门 / 灯）</button></div>
   </div>
 
   <div class="sec" data-sec="wire">
-  <h2>桌搭 <small>宜家 UTESPELARE 160×80</small></h2>
+  <h2>桌搭</h2>
   <div class="row"><span>显示</span>
     <button id="btnWire">走线高亮</button>
     <button id="btnTop">桌板透明</button>
   </div>
-  <p class="hint" style="margin-top:8px">桌面物品按桌搭方案静态摆放，不能拖。「桌板透明」看桌下的收纳槽和主机推车；「走线高亮」把藏在支架臂、金属网下、收纳槽里的线也显示出来，「线缆」清单里点一根可以单独看。主桌整套在「房间 → 家具」里删除 / 恢复。</p>
   </div>
 </div>
 
-<div id="right" class="panel">
-  <button class="grab" aria-label="收起面板"></button>
-  <h1>桌搭清单 <button class="fold" data-fold="right">收起</button></h1>
-  <p>主桌是宜家 UTESPELARE 160×80（黑，前 60 cm 木板 ＋ 后 20 cm 金属网，A 字腿），桌腿装在 76 cm。桌面上的东西按桌搭方案静态摆放。</p>
-  <ul class="kit">
-    <li><b>桌面</b>KOORUI 27 寸（单屏支架夹在金属网北侧第二根框架上）、OOWOLF 挂灯 41 cm、条形音箱、80 cm 胡桃增高架（还没定款）＋ 两头的小手办、vivo Pad3 Pro ＋ 折叠支架（键盘左前方，往后仰）、LÅNESPELARE 鼠标垫 90×40、键盘、鼠标、胡桃托盘（还没定款）、KALKSTUFF 理线夹</li>
-    <li><b>南端</b>拼手办区：白色洞洞板 ＋ 工具、A3 切割垫 ＋ 拼到一半的套件、KAI LED 手办展示盒</li>
-    <li><b>桌下</b>收纳槽（金属网下，北端开口）＋ 10 口插排 ＋ 两个 USB 充电头 [占位]、木板下自带的布线兜、网下暖光灯带（还没定款）</li>
-    <li><b>桌下北端</b>兰雍两层主机推车（黑）：下层是 S100 白色机箱（玻璃侧朝南、背面朝西墙），北边立放 VDSL 光猫和路由器；顶层空着</li>
-    <li><b>地上</b>SALLOUS 透明椅子地垫 120×100；黑色电竞椅照旧</li>
-  </ul>
-  <h2>线缆 <small>点一根单独高亮</small></h2>
-  <p>进户是 VDSL：北墙电话口（RJ11）→ 电话线 → 光猫 → 路由器 → S100，网线都在推车里。插排电源线和电话线一起套在黑色缠绕线套里，从墙插附近斜拉到北边的后桌腿，魔术贴绑在腿上往上进收纳槽，地上不拖线。光猫、路由器、S100 的电源都顺着推车后面上到收纳槽里的插排。
-    长度按模型里的走线量出来，留 25% 余量后取整；接口位置是示意，以实物为准。</p>
-  <div id="cableList"></div>
-  <h2>尺寸说明</h2>
-  <p>[实测] 东墙侧桌（目录里可添加，不再作为默认）桌面高 76.2。</p>
-  <p>[占位] 东墙默认收纳格按 3×3 卡洛式格子柜 112×39×高 112（宽沿南北、贴东墙、南端靠柱）画，未实测。</p>
-  <p>[占位] 层高 240、床高 45、落地窗高 200、门高 200、阳台栏杆高 110，均为常见值，未实测。</p>
-  <p>[桌搭] 主桌高 76 是 UTESPELARE 六档（68～78）里选的一档。主桌沿用原来的位置：离西墙 3 cm、北端贴北墙（桌搭方案页里是离两面墙各 5 cm）。
-    桌面物品、收纳槽、插排、增高架、托盘、展示盒、洞洞板的尺寸照搬桌搭方案页，未实测。S100 机箱 宽 22 × 高 41 × 深 41。</p>
-  <p>[估算] 兰雍主机推车：宽调到最大（外 36 / 内 34）、深 外 45 / 内 42，轮子离地 6，下层内高约 44，顶层台面离地约 53，顶层后、左、右三面 5 cm 护栏，总高约 58。</p>
-  <p>[占位] VDSL 光猫 厚 4 × 深 17 × 高 19（白，正面 4 颗绿灯）、路由器 厚 3.5 × 深 16 × 高 20（深灰，2 颗白灯），未实测；收纳槽里两个 USB 充电头、各设备背面接口的位置也是示意。</p>
-  <p>[示意] 床占地 140×195 不变（软包床头板厚 4 cm 算在占地里，床垫按约 137×188 画在占地之内）。
-    衣柜折门前留 30 cm 净空（地上的橙色色块）。</p>
-  <p>[推算] 北墙 = 墙 135 ＋ 门框 8 ＋ 门洞 84 ＋ 门框 8 ＋ 墙 15 ＋ 衣柜 65 = 315，其中门框宽 8 是为凑齐总宽推算的。</p>
-  <p>[估算] 卧室以北（走廊 / 整体浴室 / 厕所 / 厨房 / 玄关）按户型图比例估算，尺寸不准。西侧靠卧室的一间是整体浴室（浴缸 ＋ 洗手盆，没有马桶），靠玄关的一间是独立厕所。
-    厕所宽（南北）75 cm 是按「马桶约 40 宽，左右各比马桶宽约 17.5 cm」估算的；腾出的南北空间都给了整体浴室（z -215..0）。
-    浴室：浴缸东西向沿南墙（约 118×64），洗手盆（宽约 48）和镜子（约 45×60）在西墙、靠浴缸北沿（从门口看偏左），东墙折叠门洞 z -172..-108，约 64 宽。玄关鞋柜在进门右手（西墙），沿整面墙，高约 210，两扇平开门。
-    浴室、厕所、厨房、冰箱（约 120 高）＋ 微波炉、洗衣机（上开盖）的样子按实拍视频画，尺寸未实测。</p>
-  <p>[待确认] 北墙电话口（RJ11，以前标成「网口」）和墙插的位置沿用以前布线图里的位置。东墙侧桌（目录里的电视、PS5）的电源没有画：不知道东墙附近有没有插座。</p>
-</div>
-<div id="modeBar"><button id="btnWalk" aria-pressed="false">室内漫游</button><button id="btnEdit" aria-pressed="false">编辑</button></div>
+<div id="modeBar"><button id="btnWalk" aria-pressed="false">室内漫游</button><button id="btnEdit" aria-pressed="false">编辑</button><a id="scopeLink" href="./bedroom.html">独立卧室</a></div>
 <div id="walkSpots"></div>
 <div id="walkPad"><button data-walk="f">前进</button><button data-walk="b">后退</button></div>
 <p id="walkTip">拖动转头 · 点地面走过去 · 点门开关 · 电脑可用 W A S D</p>
@@ -247,7 +210,6 @@
   <button data-tab="view">视角 / 显示</button>
   <button data-tab="room">房间</button>
   <button data-tab="wire">桌搭</button>
-  <button data-tab="list">清单</button>
 </nav>
 <div id="err"></div>
 
@@ -288,6 +250,16 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* 坐标：原点 = 卧室西北角；x 向东，z 向南，y 向上；单位 cm */
 const W = 315, D = 308, H = 240, T = 10;
+const BEDROOM_ONLY = new URLSearchParams(location.search).get('scope') === 'bedroom';
+if (BEDROOM_ONLY) {
+  const title = '独立卧室 3D';
+  document.title = title;
+  document.getElementById('modelTitle').textContent = title;
+  document.querySelectorAll('[data-full-room]').forEach(el => el.remove());
+  const scopeLink = document.getElementById('scopeLink');
+  scopeLink.href = './index.html';
+  scopeLink.textContent = '全屋户型';
+}
 
 /* ---------- 性能分级：手机 / 平板（触屏小屏）走低档 ---------- */
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
@@ -373,7 +345,8 @@ const SKY_DAY = new THREE.Color(0xffffff), SKY_NIGHT = new THREE.Color(0x10141f)
   const cam = sun.shadow.camera, tmp = new THREE.OrthographicCamera();
   tmp.position.copy(sun.position); tmp.lookAt(sun.target.position); tmp.updateMatrixWorld(true);
   const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity), v = new THREE.Vector3();
-  for (const x of [-T - 4, W + T + 4]) for (const y of [-6, H + 6]) for (const z of [-400 - T - 4, D + 150]) {   // -400：比房屋最北端（NZ = -390）再多一点
+  const shadowZ = BEDROOM_ONLY ? [-T - 4, D + T + 4] : [-400 - T - 4, D + 150];
+  for (const x of [-T - 4, W + T + 4]) for (const y of [-6, H + 6]) for (const z of shadowZ) {
     v.set(x, y, z).applyMatrix4(tmp.matrixWorldInverse);
     lo.min(v); hi.max(v);
   }
@@ -513,12 +486,6 @@ const fabricMat = (h, s, l, rep = 6) => {
   const t = fabricTex(h, s, l); t.repeat.set(rep, rep);
   return mat(0xffffff, { map: t, roughness: 0.95 });
 };
-/* 混凝土（阳台） */
-const concreteTex = canvasTex(512, (g, S) => {
-  g.fillStyle = '#b8bcba'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 20000; i++) { const v = 150 + rnd() * 60 | 0; g.fillStyle = `rgba(${v},${v},${v},0.35)`; g.fillRect(rnd() * S, rnd() * S, 2, 2); }
-});
-concreteTex.repeat.set(3, 3);
 /* 屏幕画面：亮着的桌面 / 游戏画面，用作自发光贴图 */
 function screenTex(kind) {
   return canvasTex(512, (g, S) => {
@@ -580,11 +547,8 @@ function rblock(x0, x1, y0, y1, z0, z1, material, r = 1, o = {}) {
 }
 
 const labelObjs = [];
-function label(text, x, y, z, cls = '') {
-  const el = document.createElement('div');
-  el.className = 'lb ' + cls;
-  el.innerHTML = text;
-  const obj = new CSS2DObject(el);
+function label(text, x, y, z, cls = '') {          // 画面上不显示文字：只留一个空的定位点
+  const obj = new THREE.Object3D();
   obj.position.set(x, y, z);
   scene.add(obj);
   labelObjs.push(obj);
@@ -686,7 +650,7 @@ function wall({ axis, at, from, to, normal, openings = [], h = H, t = T, thresho
 
 /* ---------- 地面 ---------- */
 const NZ = -390;                      // [估算] 房屋最北端
-block(-T, W + T, -12, -6, NZ - T, D + T, mat(0x8d877b), { cast: false });   // 底板
+block(-T, W + T, -12, -6, (BEDROOM_ONLY ? 0 : NZ) - T, D + T, mat(0x8d877b), { cast: false });   // 底板
 block(0, W, -6, 0, 0, D, floorMat(W, D), { cast: false });                   // 卧室：木地板
 /* 走廊 / 整体浴室 / 厕所 / 玄关的地面在后面「卧室以北」一节里（按实拍换了材质） */
 
@@ -707,7 +671,7 @@ wall({ axis: 'x', at: D, from: 0, to: W, normal: [0, 1],
 
 /* 东南角柱：东西 60 × 南北 55 */
 fadable(block(255, W, 0, H, 253, D, mat(0xeeeae2, { roughness: 0.95, bumpMap: wallBump, bumpScale: 0.5 }), { cast: false }), 1, 1, 0.8);
-label('柱 60×55', 285, H + 12, 280);
+label('', 285, H + 12, 280);
 
 /* 东墙默认是 3×3 收纳格（见家具 cubeshelf）；原来的 120×60 侧桌改到目录里，可再加回来 */
 
@@ -794,7 +758,7 @@ doorPivot.position.set(227, 0, -2);
 }
 scene.add(doorPivot);
 regDoor('bedroom', '卧室门', 'dr-bed', true, t => { doorPivot.rotation.y = t * Math.PI / 2; }, [doorPivot]);   // 0 关 → π/2 开
-label('门洞 84', 185, 222, 0);
+label('', 185, 222, 0);
 
 /* 卧室吸顶灯（新加）：薄圆形，直径约 46、厚 6.5，挂在房间正中的天花高度（卧室没画天花板，从上往下看时淡出）。
    真实光：一盏朝下的聚光，离地约 2.3 m，intensity 9 万 → 灯下地面照度约 1.7，四面墙中段约 1～2（夜里够亮，白天见 frame_ 的 dayK） */
@@ -920,7 +884,7 @@ const bedG = collect(97.5, 238, () => {
   roll.position.set(58.5, 48.4, 238);
   roll.castShadow = true; roll.receiveShadow = true;
   scene.add(roll);
-  label('床 140×195 · 软包床头', 105, 72, 238);
+  label('', 105, 72, 238);
 });
 /* 额外添加的床用这个原型复制（不带标签、不带枕头） */
 const stripLabels = g => { const ls = []; g.traverse(o => { if (o.isCSS2DObject) ls.push(o); }); ls.forEach(o => o.parent.remove(o)); return g; };
@@ -1041,8 +1005,7 @@ const KIT = (() => {
     g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(28, h - 62, 260, 30); g.fillStyle = '#4ee08a'; g.fillRect(32, h - 58, 190, 22);
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(w - 90, 90, 60, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(w - 70, 72, 6, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '600 26px monospace'; g.fillText('200 Hz', w - 170, h - 34);
-  });
+      });
   const tabTex = ctex(1024, 640, (g, w, h) => {
     g.fillStyle = '#16171b'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#1f2126'; g.fillRect(0, 0, 300, h);
@@ -1343,8 +1306,8 @@ const db = (...a) => lbox(deskG, ...a);
   });
   [z0 + 12, z0 + 24].forEach(z => db(x0 + 0.35, x0 + 1.15, top, rail, z, z + 0.8, cartM));
 }
-dlabel('兰雍主机推车 [估算] 外 36×45 · 高约 58', 26, 64, 29, '', true);
-dlabel('S100（玻璃侧朝南）', 26, 32, 50, '', true);
+dlabel('', 26, 64, 29, '', true);
+dlabel('', 26, 32, 50, '', true);
 
 /* 下层北边：VDSL 光猫（白，立放）和路由器（深灰，立放），都靠西墙那头、立在自带的小脚上；正面（指示灯）朝东。
    尺寸 [占位]：光猫 厚 4 × 深 17 × 高 19，路由器 厚 3.5 × 深 16 × 高 20 */
@@ -1358,8 +1321,8 @@ const ROUTER = { x0: 5, x1: 21, z0: 18.5, z1: 22, y0: CART.deck0 + 1, y1: CART.d
 });
 [0, 1, 2, 3].forEach(i => db(MODEM.x1, MODEM.x1 + 0.12, MODEM.y1 - 3 - i * 2, MODEM.y1 - 2.4 - i * 2, 14.6, 15.4, ledGreen).castShadow = false);
 [0, 1].forEach(i => db(ROUTER.x1, ROUTER.x1 + 0.12, ROUTER.y1 - 3 - i * 2.4, ROUTER.y1 - 2.4 - i * 2.4, 19.85, 20.65, ledWhite).castShadow = false);
-dlabel('VDSL 光猫 [占位] 4×17×19', 14, 34, 12, '', true);
-dlabel('路由器 [占位] 3.5×16×20', 14, 40, 21, '', true);
+dlabel('', 14, 34, 12, '', true);
+dlabel('', 14, 40, 21, '', true);
 
 /* ---------- 北墙：电话口（モジュラージャック，窄的 RJ11）和墙插，位置沿用以前布线图的位置 ----------
    墙上的东西放在场景根上（房间坐标 = 桌子坐标 x + 3），删主桌时插口还在 */
@@ -1372,8 +1335,8 @@ block(22, 30, 17, 26, 0, 0.6, itemWhite, { cast: false });                      
 block(24.6, 27.4, 22.2, 25.2, 0.6, 3.2, plugM);                                    // 上面那口：插排的插头
 {
   const wl = (text, x, y, z) => { const o = label(text, x, y, z); o.userData.under = true; deskLabels.push(o); return o; };
-  wl('电话口 RJ11（VDSL 进户）', 14.5, 30, 1);
-  wl('墙插（2 口）', 26, 13, 1);
+  wl('', 14.5, 30, 1);
+  wl('', 26, 13, 1);
 }
 
 /* ---------- 东墙侧桌 120×60（目录可添加，默认不再摆在这里）：桌高 76.2（原黑桌实测），不放椅子 ----------
@@ -1387,7 +1350,7 @@ const tvG = collect(EAST.x0 + 30, (EAST.z0 + EAST.z1) / 2, () => {
   rblock(x0, W, top - 3, top, z0, z1, deskBlackM, 1.2);
   [[x0 + 2, z0 + 2], [W - 6, z0 + 2], [x0 + 2, z1 - 6], [W - 6, z1 - 6]]
     .forEach(([x, z]) => block(x, x + 4, 0, top - 3, z, z + 4, legBlackM));
-  label('第二张桌 120×60 · 高 76.2 [实测]（东墙）', x0 + 30, top + 6, z0 + 12);
+  label('', x0 + 30, top + 6, z0 + 12);
 });
 const TV_PROTO = stripLabels(tvG.clone());
 /* collect() 会把组留在 scene 里。侧桌不再是默认家具，这里先撤下，免得和默认收纳格叠在一起；
@@ -1403,7 +1366,7 @@ let passStrip, passLabel;
   passStrip.rotation.x = -Math.PI / 2;
   passStrip.position.set((195 + x0) / 2, 0.4, (168 + 308) / 2);
   scene.add(passStrip);
-  passLabel = label(`去阳台的通道 ${x0 - 195} cm：不放椅子，畅通`, (195 + x0) / 2, 6, 285);
+  passLabel = label('', (195 + x0) / 2, 6, 285);
 }
 
 /* ---------- 桌子的灯：OOWOLF 挂灯、网下暖光灯带 ----------
@@ -1496,9 +1459,9 @@ tubeOf(CABLES[1].pts.slice(5), 0.25, phoneCordM);                        // 后�
     deskG.add(r);
   });
 }
-dlabel('线套：电源线 ＋ 电话线', 30, 44, 4, '', true);
-dlabel('收纳槽 ＋ 插排（10 口）', 12, 58, 95, '', true);
-dlabel('UTESPELARE 160×80 · 桌高 76', 40, 150, 120);
+dlabel('', 30, 44, 4, '', true);
+dlabel('', 12, 58, 95, '', true);
+dlabel('', 40, 150, 120);
 
 /* 走线高亮：每根线一条彩色管子，穿透显示（不写深度、不参与环境光遮蔽、点不中） */
 let wireOn = false, topClear = false;
@@ -1521,6 +1484,7 @@ function refreshCables() {
 /* 右侧清单：每根线的走法和建议线长（走线长度 ＋ 25% 余量，按 0.5 m 取整） */
 {
   const listEl = document.getElementById('cableList');
+  if (listEl)
   for (const c of CABLES) {
     const buy = Math.max(0.5, Math.ceil(c.length * 1.25 / 50) * 0.5);
     const el = document.createElement('div');
@@ -1718,7 +1682,7 @@ function rebuild() {
       const by = 49;
       B(55, 95, by + 26, by + 28, 188, 288, deskM);
       [[57, 190], [91, 190], [57, 284], [91, 284]].forEach(([x, z]) => B(x, x + 2, by, by + 26, z, z + 2, dark));
-      L('床上桌 [占位] 100×40×28', 75, by + 44, 238);
+      L('', 75, by + 44, 238);
     }
   });
 
@@ -1732,20 +1696,20 @@ function rebuild() {
       addScreen(B(W - 16, W - 10, top + 8, top + 60, tz0, tz1, dark), 'x', -1, 'tv');
       B(W - 26, W - 4, top, top + 1.5, tzc - 12, tzc + 12, dark);
       B(W - 14, W - 11, top, top + 9, tzc - 3, tzc + 3, dark);
-      L('40 寸电视 [占位] 约 90×52', W - 13, top + 68, tzc);
+      L('', W - 13, top + 68, tzc);
       /* PS5 [占位] 竖放约 39×10×26，在电视南侧、靠柱子：中间黑色机身，两侧白壳高出一截，底下一个小底座 */
       RB(W - 32, W - 14, top + 2, top + 37, tz1 + 9.6, tz1 + 16.4, ps5B, 1.2);
       [tz1 + 8, tz1 + 16.4].forEach(z => RB(W - 35, W - 11, top + 1.5, top + 40, z, z + 1.6, ps5W, 3));
       M(new THREE.CylinderGeometry(5, 6, 1.5, 24), ps5B, W - 23, top + 0.75, tz1 + 13);
       B(W - 32.2, W - 31.8, top + 10, top + 30, tz1 + 11, tz1 + 15, ps5Led, { cast: false });   // 前面的蓝色指示灯
-      L('PS5 [占位] 竖放', W - 23, top + 46, tz1 + 13);
+      L('', W - 23, top + 46, tz1 + 13);
     } else {
       /* PS5 [占位] 横放约 39×26×10：上下白壳夹着黑色机身，前面一条蓝灯 */
       RB(W - 34, W - 8, top, top + 1.8, 205, 244, ps5W, 0.8);
       RB(W - 31, W - 11, top + 1.6, top + 8.6, 206.5, 242.5, ps5B, 1.2);
       RB(W - 34, W - 8, top + 8.4, top + 10.4, 205, 244, ps5W, 0.8);
       B(W - 31.3, W - 30.9, top + 4, top + 6, 210, 239, ps5Led, { cast: false });
-      L('PS5 [占位] 横放（不挡画面）', W - 21, top + 20, 224.5);
+      L('', W - 21, top + 20, 224.5);
     }
   });
 
@@ -1762,7 +1726,7 @@ function rebuild() {
     g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]);
     const beam = new THREE.Mesh(g, beamM);
     scene.add(beam); keep(beam);
-    L('投影 约 80 寸（177×100）', c.x - 6, c.y1 + 14, (c.z0 + c.z1) / 2);
+    L('', c.x - 6, c.y1 + 14, (c.z0 + c.z1) / 2);
   }
   sceneChanged();
 }
@@ -1793,7 +1757,7 @@ function rebuild() {
     eA.rotation.y = a; eB.rotation.y = -a; eB.position.set(XE - c, 0, DZF + s);
   }, [wA, wB, eA, eB]);
 }
-label('衣柜 宽65×深60（通顶）', 282, H + 12, 30);
+label('', 282, H + 12, 30);
 /* 衣柜折门前 30 cm 净空：门面（z≈60）往南 30 cm、衣柜面宽范围内的半透明地面色块；这里别放东西 */
 {
   const c = new THREE.Mesh(new THREE.PlaneGeometry(W - 250, 30),
@@ -1801,13 +1765,20 @@ label('衣柜 宽65×深60（通顶）', 282, H + 12, 30);
   c.rotation.x = -Math.PI / 2;
   c.position.set((250 + W) / 2, 0.45, 60 + 15);
   scene.add(c);
-  label('衣柜折门净空 30 cm', (250 + W) / 2, 5, 76);
+  label('', (250 + W) / 2, 5, 76);
 }
 
-label('卧室 315 × 308', 215, 10, 150, 'room');
+label('', 215, 10, 150, 'room');
 
 /* ---------- 阳台：宽 315，西深约 140，东深约 105 ---------- */
-{
+if (!BEDROOM_ONLY) {
+  /* 混凝土（阳台） */
+  const concreteTex = canvasTex(512, (g, S) => {
+    g.fillStyle = '#b8bcba'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 20000; i++) { const v = 150 + rnd() * 60 | 0; g.fillStyle = `rgba(${v},${v},${v},0.35)`; g.fillRect(rnd() * S, rnd() * S, 2, 2); }
+  });
+  concreteTex.repeat.set(3, 3);
+
   const B0 = D + T, BW = D + 140, BE = D + 105;
   const s = new THREE.Shape();
   s.moveTo(0, B0); s.lineTo(W, B0); s.lineTo(W, BE); s.lineTo(0, BW); s.closePath();
@@ -1825,548 +1796,554 @@ label('卧室 315 × 308', 215, 10, 150, 'room');
   south.position.set(W / 2, 53.5, (BW + BE) / 2);
   south.rotation.y = Math.atan2(BW - BE, W);
   scene.add(south);
-  label('阳台　西深约 140 / 东深约 105', W / 2, 10, B0 + 60, 'room');
+  label('', W / 2, 10, B0 + 60, 'room');
 }
 
 /* ---------- [估算] 卧室以北 ---------- */
-wall({ axis: 'z', at: 0, from: NZ - T, to: -T, normal: [-1, 0] });
-wall({ axis: 'z', at: W, from: NZ - T, to: -T, normal: [1, 0] });
-wall({ axis: 'x', at: NZ, from: 0, to: W, normal: [0, -1],
-       openings: [{ a: 150, b: 230, top: 200 }] });
-wall({ axis: 'z', at: 122, from: -290, to: -T, normal: [1, 0], t: 8,
-       openings: [{ a: -284, b: -221, top: 200 }, { a: -172, b: -108, top: 200 }] });   // 厕所门洞 / 浴室折叠门洞
-wall({ axis: 'x', at: -207, from: 0, to: 122, normal: [0, -1], t: 8 });                // 厕所 / 浴室隔墙：z -215..-207
-fadable(block(0, 122, 0, H, NZ, -290, mat(0xcfcac0), { cast: false }), -1, -1, 0.3);       // MS / PS 管井
+if (!BEDROOM_ONLY) buildNorthRooms();
+ceiling(0, W, 0, D);  // 卧室天花板
 
-/* 洁具和电器：房间外壳不变，样子按实拍照片画。尺寸仍是 [估算] */
-const ceramicM = mat(0xfbfbf9, { roughness: 0.16 });                      // 陶瓷 / 亚克力：亮白
-const chromeM = mat(0xe4e6e8, { roughness: 0.12, metalness: 1 });          // 镀铬（龙头）
-const steelM = mat(0xc4c8cb, { roughness: 0.32, metalness: 0.9 });         // 不锈钢（把手、厨具）
-const blackGlassM = mat(0x0e0f11, { roughness: 0.08, metalness: 0.3 });    // 黑玻璃（微波炉观察窗、显示屏）
-const plinthM = mat(0x2a2826, { roughness: 0.8 });
-/* 平面里的圆角矩形（房间坐标 x、z）→ Shape / Path。Shape 的第二个坐标 = -z，配合 extrudeUp() 的旋转 */
-function rrPath(path, x0, x1, z0, z1, r) {
-  const a0 = x0, a1 = x1, b0 = -z1, b1 = -z0;
-  r = Math.max(0.01, Math.min(r, (a1 - a0) / 2 - 0.01, (b1 - b0) / 2 - 0.01));
-  path.moveTo(a0 + r, b0);
-  path.lineTo(a1 - r, b0); path.quadraticCurveTo(a1, b0, a1, b0 + r);
-  path.lineTo(a1, b1 - r); path.quadraticCurveTo(a1, b1, a1 - r, b1);
-  path.lineTo(a0 + r, b1); path.quadraticCurveTo(a0, b1, a0, b1 - r);
-  path.lineTo(a0, b0 + r); path.quadraticCurveTo(a0, b0, a0 + r, b0);
-  return path;
-}
-/* 把平面形状往上拉伸成 y0..y1 的实体；bv = 倒角（外轮廓会往外长 bv，所以调用前先内缩） */
-function extrudeUp(shape, y0, y1, m, bv = 0, o = {}) {
-  let g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.1, y1 - y0 - 2 * bv), bevelEnabled: bv > 0,
-    bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 16 });
-  g.rotateX(-Math.PI / 2);                                  // 拉伸方向 → y；Shape 的第二个坐标 → -z
-  g.translate(0, y0 + bv, 0);
-  if (o.warp) {                                             // 需要时逐点变形（例如马桶座往下收窄）
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const v = o.warp(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v[0], v[1], v[2]); }
-  }
-  /* ExtrudeGeometry 的法线是一面一面的（曲面看起来有棱），合并重合的顶点后重新算成平滑法线 */
-  g.deleteAttribute('normal');
-  g = mergeVertices(g);
-  g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, m);
-  mesh.castShadow = o.cast !== false; mesh.receiveShadow = true;
-  scene.add(mesh);
-  return mesh;
-}
-/* 一圈「壁」：外圆角矩形 x0..x1 × z0..z1，壁厚 wall，内圈圆角 rIn（浴缸、洗手盆、水槽、防水盘） */
-function basinWall(x0, x1, z0, z1, y0, y1, wall, rIn, rOut, m, bv = 1) {
-  const s = rrPath(new THREE.Shape(), x0 + bv, x1 - bv, z0 + bv, z1 - bv, rOut - bv);
-  s.holes.push(rrPath(new THREE.Path(), x0 + wall - bv, x1 - wall + bv, z0 + wall - bv, z1 - wall + bv, rIn + bv));
-  return extrudeUp(s, y0, y1, m, bv);
-}
-const cyl = (r0, r1, h, x, y, z, m, o = {}) => {
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, o.seg || 24), m);
-  c.position.set(x, y, z);
-  if (o.rx) c.rotation.x = o.rx;
-  if (o.rz) c.rotation.z = o.rz;
-  c.castShadow = o.cast !== false; c.receiveShadow = true;
-  scene.add(c);
-  return c;
-};
+function buildNorthRooms() {
+  wall({ axis: 'z', at: 0, from: NZ - T, to: -T, normal: [-1, 0] });
+  wall({ axis: 'z', at: W, from: NZ - T, to: -T, normal: [1, 0] });
+  wall({ axis: 'x', at: NZ, from: 0, to: W, normal: [0, -1],
+         openings: [{ a: 150, b: 230, top: 200 }] });
+  wall({ axis: 'z', at: 122, from: -290, to: -T, normal: [1, 0], t: 8,
+         openings: [{ a: -284, b: -221, top: 200 }, { a: -172, b: -108, top: 200 }] });   // 厕所门洞 / 浴室折叠门洞
+  wall({ axis: 'x', at: -207, from: 0, to: 122, normal: [0, -1], t: 8 });                // 厕所 / 浴室隔墙：z -215..-207
+  fadable(block(0, 122, 0, H, NZ, -290, mat(0xcfcac0), { cast: false }), -1, -1, 0.3);       // MS / PS 管井
 
-/* ===== 按实拍（2026-11 视频）重画：走廊 / 整体浴室 / 厕所 / 厨房 / 冰箱 / 洗衣机凹室 / 玄关。尺寸仍是 [估算] ===== */
-/* 走廊地板：刷白的浅木纹（板沿南北铺，和走廊同向）；一张图 = 120×120 cm */
-const whiteFloorTex = canvasTex(1024, (g, S) => {
-  const px = S / 120, pw = 15 * px;
-  for (let c = 0; c < 8; c++) {
-    let y = -rnd() * 90 * px;
-    while (y < S) {
-      const len = (70 + rnd() * 40) * px;
-      g.fillStyle = hsl(36 + rnd() * 10, 5 + rnd() * 6, 85 + rnd() * 7);
-      g.fillRect(c * pw, y, pw, len);
-      for (let k = 0; k < 22; k++) {                          // 淡淡的灰色木纹
-        g.strokeStyle = hsl(30, 8, 56 + rnd() * 18, 0.06 + rnd() * 0.1);
-        g.lineWidth = 0.6 + rnd() * 1.4;
-        const x0 = c * pw + rnd() * pw;
-        g.beginPath(); g.moveTo(x0, y);
-        g.bezierCurveTo(x0 + (rnd() - 0.5) * 6, y + len * 0.33, x0 + (rnd() - 0.5) * 6, y + len * 0.66, x0 + (rnd() - 0.5) * 4, y + len);
-        g.stroke();
-      }
-      g.fillStyle = 'rgba(120,112,104,0.45)';                // 板头接缝
-      g.fillRect(c * pw, y, pw, 1.2);
-      y += len;
-    }
-    g.fillStyle = 'rgba(120,112,104,0.5)';                   // 板与板之间的缝
-    g.fillRect(c * pw, 0, 1.4, S);
-  }
-});
-/* 整体浴室一体式防水地面：白色，细密的防滑方格；一张图 = 30×30 cm */
-const ubFloorTex = canvasTex(256, (g, S) => {
-  g.fillStyle = '#f1f1ed'; g.fillRect(0, 0, S, S);
-  const n = 16, c = S / n;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(i * c + 3, j * c + 3, c - 6, c - 6);
-    g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(i * c + 3, j * c + 3, c - 6, 1.5);
-  }
-});
-/* 玄关：浅色石纹地砖，40 cm 一块；一张图 = 80×80 cm */
-const marbleTex = canvasTex(512, (g, S) => {
-  g.fillStyle = '#ecebe7'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(120,120,125,${rnd() * 0.05})`; g.fillRect(rnd() * S, rnd() * S, 2, 2); }
-  for (let k = 0; k < 18; k++) {                              // 灰色石纹
-    g.strokeStyle = `rgba(110,112,118,${0.12 + rnd() * 0.25})`; g.lineWidth = 0.6 + rnd() * 1.8;
-    let x = rnd() * S, y = rnd() * S;
-    g.beginPath(); g.moveTo(x, y);
-    for (let s = 0; s < 6; s++) { x += (rnd() - 0.3) * 60; y += (rnd() - 0.5) * 50; g.lineTo(x, y); }
-    g.stroke();
-  }
-  g.fillStyle = '#c9c6c0';
-  for (let i = 0; i <= 2; i++) { g.fillRect(i * S / 2 - 1.5, 0, 3, S); g.fillRect(0, i * S / 2 - 1.5, S, 3); }
-});
-block(122, W, -6, 0, -290, 0, mat(0xffffff, { map: tiled(whiteFloorTex, W - 122, 290, 120), roughness: 0.5 }), { cast: false });   // 走廊 + 厨房：刷白浅木纹
-block(0, 122, -6, 0, -215, 0, mat(0xffffff, { map: tiled(ubFloorTex, 122, 215, 30), roughness: 0.6 }), { cast: false });            // 整体浴室：一体式防水白地
-block(0, 122, -6, 0, -290, -215, mat(0xd6d0c4, { roughness: 0.55 }), { cast: false });                                               // 厕所：浅灰米色软地板（实拍，没有砖缝）
-block(121.5, 130.5, 0, 0.8, -284, -221, woodMat(24, 40, 40, { roughness: 0.5 }), { cast: false });                                     // 厕所门口的木色门槛（实拍）
-block(122, W, -6, -3, NZ, -290, mat(0xffffff, { map: tiled(marbleTex, W - 122, 100, 80), roughness: 0.3 }), { cast: false });        // 玄关：浅色石纹地砖
-
-/* 走廊 / 玄关天花板 ＋ 一路圆形嵌入式筒灯。相机高过层高（俯视、斜俯视）时天花板自动淡出 */
-ceiling(122, W, NZ, -T);
-ceiling(0, W, 0, D);                                          // 卧室天花板（原来没画，在屋里抬头会看到背景色）
-{
-  const trimM = mat(0xf4f4f2, { roughness: 0.4 });
-  /* 走廊三盏（z -55 / -150 / -245）共用一盏真实聚光（放在中间那盏的位置），玄关一盏单独一组 */
-  const hallM = mat(0xffffff, { emissive: 0xfff2dc, emissiveIntensity: 1.3, roughness: 0.4 }), entryM = hallM.clone();
-  [-55, -150, -245, -335].forEach(z => {
-    const id = z < -300 ? 'entry' : 'hall';
-    cyl(7, 7, 0.8, 192, H - 0.4, z, trimM, { cast: false }).userData.lightId = id;
-    cyl(5.2, 5.2, 0.4, 192, H - 0.95, z, id === 'entry' ? entryM : hallM, { cast: false }).userData.lightId = id;
-  });
-  regLight('hall', '走廊筒灯', 'l-down', [spot(192, H - 3, -150, 60000, 1.0, 380)], [{ m: hallM, max: 1.3 }]);
-  regLight('entry', '玄关筒灯', 'l-entry', [spot(192, H - 3, -335, 45000, 1.0, 330)], [{ m: entryM, max: 1.3 }]);
-}
-
-/* 米木色门（厕所门、洗衣机凹室门和卧室门是一种颜色）和通用平开门：门扇局部 z 0..w 是门宽方向，铰链在 z = 0 */
-const beigeDoorM = woodMat(40, 30, 82, { roughness: 0.6 });
-const beigeCasingM = woodMat(40, 26, 80, { roughness: 0.55 });
-const leverM = mat(0xd6d9db, { metalness: 0.9, roughness: 0.2 });
-const grooveM = mat(0xb4ab9a, { roughness: 0.7 });
-function swingDoor(px, pz, w, h, t, ang, leafM, extra) {
-  const g = new THREE.Group();
-  g.position.set(px, 0, pz); g.rotation.y = ang;
-  const put = (sx, sy, sz, x, y, z, m) => {
-    const k = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m);
-    k.position.set(x, y, z); k.castShadow = true; k.receiveShadow = true; g.add(k); return k;
-  };
-  if (leafM) put(t, h, w, 0, h / 2 + 0.5, w / 2, leafM);                // leafM = null：门扇自己在 extra 里拼
-  if (extra) extra(put, w, h, t);
-  scene.add(g);
-  return g;
-}
-/* 门套：贴在 x = xf 的墙面上（dx = 往外凸的方向 ±1），门洞 z a..b，高 top；nx = 跟着哪面墙淡出 */
-function casingX(xf, dx, a, b, top, m, nx) {
-  const x0 = Math.min(xf, xf + dx * 1.4), x1 = Math.max(xf, xf + dx * 1.4);
-  [block(x0, x1, 0, top + 4, a - 4, a, m, { cast: false }),
-   block(x0, x1, 0, top + 4, b, b + 4, m, { cast: false }),
-   block(x0, x1, top, top + 4, a, b, m, { cast: false })].forEach(k => fadable(k, nx, 0));
-}
-
-/* ---------- 整体浴室（南侧，靠卧室）：x 0–122，z -215..0（内净 z -207..-10）。全白日式整体浴室，里面没有马桶 ----------
-   浴缸东西向沿南墙；洗手盆（宽 48）＋ 镜子（45×60）在西墙、靠浴缸北沿（从门口看偏左）；门洞 z -172..-108 */
-{
-  const ubM = mat(0xf7f7f4, { roughness: 0.35 });
-  const BZ0 = -207, BZ1 = -10;                                                         // 内净南北范围
-  const DZ0 = -172, DZ1 = -108;                                                        // 折叠门洞
-  /* 白色墙板（贴在四面墙内侧，高到 220 的浴室天花）。内墙不参与自动隐藏，否则从门口看会穿到卧室 */
-  block(0, 1, 0, 220, BZ0, BZ1, ubM, { cast: false });                                  // 西
-  block(0, 122, 0, 220, BZ1 - 1, BZ1, ubM, { cast: false });                            // 南
-  block(0, 122, 0, 220, BZ0, BZ0 + 1, ubM, { cast: false });                            // 北
-  block(121, 122, 0, 220, BZ0 + 1, DZ0, ubM, { cast: false });                          // 东（门洞北）
-  block(121, 122, 0, 220, DZ1, BZ1 - 1, ubM, { cast: false });                          // 东（门洞南）
-  block(121, 122, 200, 220, DZ0, DZ1, ubM, { cast: false });                            // 东（门洞上）
-  {                                                                                       // 浴室天花板（俯视时淡出），同样带一点自发光
-    const bc = fadableUp(block(0, 122, 220, 221.5, BZ0, BZ1, ubM, { cast: false }), 222);
-    bc.material.emissive.set(0xfff6ea); bc.material.emissiveIntensity = 0.4;
-    ceilMats.push(bc.material);
-  }
-
-  /* 浴缸：东西向沿南墙，x 2–120（长 118），z -76..-12（宽 64），高 52 */
-  basinWall(2, 120, -76, -12, 0, 52, 7, 14, 6, ceramicM, 1.5);
-  rblock(8, 114, 0, 14, -70, -18, ceramicM, 3);                                       // 缸底
-  cyl(2.6, 2.6, 0.4, 18, 14.2, -44, chromeM, { cast: false });                        // 下水口（西头）
-  /* 西墙上、浴缸西头上方的混水龙头 ＋ 白色花洒软管 ＋ 花洒挂座 */
-  cyl(1.6, 1.6, 20, 3, 68, -44, chromeM, { rx: Math.PI / 2 });
-  [-53, -35].forEach(z => cyl(2.4, 2.4, 3, 3, 68, z, chromeM, { rx: Math.PI / 2 }));
-  cyl(1.1, 1.1, 8, 7, 66, -44, chromeM, { rz: Math.PI / 2 });                          // 出水嘴（朝东）
-  const hoseM = mat(0xf2f2f0, { roughness: 0.4 });
-  const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(4, 68, -54), new THREE.Vector3(7, 57, -61), new THREE.Vector3(7, 78, -68),
-    new THREE.Vector3(5.5, 120, -71), new THREE.Vector3(5.5, 144, -71)]), 40, 0.8, 8), hoseM);
-  hose.castShadow = true; scene.add(hose);
-  rblock(1, 5, 146, 153, -74, -68, hoseM, 1);                                         // 花洒挂座
-  cyl(1.3, 1.6, 16, 5.5, 152, -71, hoseM);                                            // 花洒手柄
-  cyl(3.6, 2.4, 3, 6.5, 161.5, -71, hoseM, { rz: -0.5 });                             // 花洒头
-
-  /* 西墙挂墙洗手盆 ＋ 龙头 ＋ 下水管：盆宽 48，从门口看靠左（南、靠近浴缸北沿 z=-76，间隙 2） */
-  const SZ = -102;                                                                    // 盆中心；南沿 -78，北沿 -126
-  basinWall(1, 33, SZ - 24, SZ + 24, 64, 76, 3, 11, 8, ceramicM, 1);
-  rblock(3, 31, 64, 67, SZ - 21, SZ + 21, ceramicM, 1.5);                             // 盆底
-  rblock(1, 14, 56, 64, SZ - 14, SZ + 14, ceramicM, 2);                               // 盆下托
-  cyl(1.4, 1.4, 0.3, 18, 67.2, SZ, chromeM, { cast: false });                         // 下水口
-  cyl(1.6, 1.6, 26, 6, 43, SZ, chromeM);                                              // 下水管
-  cyl(1.2, 1.4, 6, 3, 79, SZ, chromeM);                                               // 龙头立柱
-  cyl(0.8, 0.8, 7, 6.5, 81.5, SZ, chromeM, { rz: Math.PI / 2 });                      // 出水嘴（朝东）
-  [SZ - 10, SZ + 10].forEach(z => cyl(1.6, 1.6, 2.5, 3, 77.4, z, chromeM));           // 冷热把手
-  /* 镜子约 45×60 ＋ 镜下小台 ＋ 洗漱用品（与盆对齐，略靠浴缸一侧） */
-  block(1, 1.6, 110, 170, SZ - 22, SZ + 23, mat(0xd3d9d8, { metalness: 0.25, roughness: 0.06, envMapIntensity: 2.2 }), { cast: false });   // 镜面：不做真反射，用偏亮的冷灰加高光
-  rblock(1, 9, 103, 105.5, SZ - 21, SZ + 22, ceramicM, 0.8);
-  [[SZ - 14, 0x1f2a44], [SZ - 5, 0x2b2b2e], [SZ + 6, 0xf2f2f2], [SZ + 15, 0xe8d9c4]].forEach(([z, c]) =>
-    cyl(1.8, 1.8, 13, 5, 112, z, mat(c, { roughness: 0.4 })));
-  /* 南墙（浴缸长边那面）上的毛巾杆，在浴缸上方、靠西头（实拍）＋ 一条浅灰、一条米灰毛巾 */
-  cyl(1, 1, 58, 35, 172, BZ1 - 7, chromeM, { rz: Math.PI / 2 });
-  [7, 63].forEach(x => block(x - 1, x + 1, 170, 174, BZ1 - 8, BZ1 - 1, chromeM));
-  [[9, 27, 112, fabricMat(210, 4, 74, 3)], [36, 51, 124, fabricMat(32, 10, 62, 3)]].forEach(([x0, x1, yb, m]) =>
-    rblock(x0, x1, yb, 174, BZ1 - 9.6, BZ1 - 4.4, m, 1));
-  /* 北墙（进门右手边）上两层白色挂墙网篮（实拍），上层放洗发水瓶 */
-  const wireM = mat(0xf6f6f4, { roughness: 0.4 });
-  const basket = (x0, x1, y, d) => {
-    block(x0, x1, y, y + 0.6, BZ0 + 1, BZ0 + 1 + d, wireM);                          // 底
-    block(x0, x1, y, y + 7, BZ0 + d + 0.4, BZ0 + 1 + d, wireM);                      // 前栏
-    [x0, x1 - 0.6].forEach(x => block(x, x + 0.6, y, y + 7, BZ0 + 1, BZ0 + 1 + d, wireM));   // 两侧
-    for (let x = x0 + 4; x < x1 - 2; x += 4) block(x, x + 0.3, y, y + 7, BZ0 + d + 0.6, BZ0 + 1.2 + d, wireM);  // 竖条
-    [x0 + 3, x1 - 3].forEach(x => block(x - 0.6, x + 0.6, y + 7, y + 13, BZ0 + 1, BZ0 + 2, wireM));        // 挂钩
-  };
-  basket(6, 36, 146, 12);
-  basket(14, 44, 112, 12);
-  [[11, 0xf3f1ec, 19], [17, 0xf7f7f5, 21], [23, 0xe9e2d4, 17], [30, 0x2f6fae, 15]].forEach(([x, c, h]) =>
-    cyl(2.4, 2.4, h, x, 146.6 + h / 2, BZ0 + 7, mat(c, { roughness: 0.35 })));
-  [[20, 0xf2efe8, 13], [30, 0xe7e3da, 10]].forEach(([x, c, h]) =>
-    cyl(2.6, 2.6, h, x, 112.6 + h / 2, BZ0 + 7, mat(c, { roughness: 0.35 })));
-  /* 镜子上方西墙的圆形壁灯（实拍，不是吸顶灯）＋ 天花板上的换气扇 */
-  cyl(5.5, 5.5, 1.6, 1.8, 191, SZ - 8, ubM, { rz: Math.PI / 2 });                     // 灯座
-  const bl = new THREE.Mesh(new THREE.SphereGeometry(9, 28, 18),
-    mat(0xffffff, { emissive: 0xfff6e8, emissiveIntensity: 0.9, roughness: 0.3 }));
-  bl.scale.set(0.7, 1, 1); bl.position.set(7.5, 191, SZ - 8); scene.add(bl);
-  bl.userData.lightId = 'bath';
-  regLight('bath', '浴室壁灯', 'l-bath', [spot(12, 188, SZ - 8, 45000, 1.2, 330, 70, 0, -100)], [{ m: bl.material, max: 0.9 }]);
-  rblock(28, 56, 218.6, 220, -196, -172, ubM, 0.6, { cast: false });
-  for (let i = 0; i < 6; i++) block(31, 53, 218.4, 218.6, -193 + i * 3.6, -191.6 + i * 3.6, mat(0xc9ccce), { cast: false });
-  cyl(5, 5, 0.3, 60, 0.15, -96, steelM, { cast: false });                             // 地漏（洗漱区）
-
-  /* 浴室折叠门（折れ戸）：两扇白框磨砂板，北侧门框为轴、向浴室内折叠（不占走廊）；开着约 70°，开门正对西墙洗手盆 */
-  const frameM = mat(0xf4f4f1, { roughness: 0.35 });
-  casingX(130, 1, DZ0, DZ1, 200, frameM, 1);
-  block(122, 130, 0, 4, DZ0, DZ1, frameM, { cast: false });                           // 防水门槛
-  block(122, 130, 197, 200, DZ0, DZ1, frameM, { cast: false });                       // 上轨
-  const panelM = mat(0xe9edec, { transparent: true, opacity: 0.8, roughness: 0.3 });
-  const handleBarM = mat(0xf1ead9, { roughness: 0.35 });
-  const PW = (DZ1 - DZ0) / 2 - 0.5, XD = 124, FA = 70 * Math.PI / 180;               // 每扇宽、门轨 x、折叠角
-  const leaf = (px, pz, ang, handle) => swingDoor(px, pz, PW, 193, 2.5, ang, null, (put, w, h, t) => {
-    put(t - 1, h - 14, w - 6, 0, h / 2 + 4, w / 2, panelM);                         // 磨砂板
-    put(t + 0.4, h, 4, 0, h / 2 + 4, 2, frameM); put(t + 0.4, h, 4, 0, h / 2 + 4, w - 2, frameM);   // 白框
-    put(t + 0.4, 8, w, 0, 8, w / 2, frameM); put(t + 0.4, 8, w, 0, h, w / 2, frameM);
-    if (handle) [-1, 1].forEach(s => {                                                // 米白色横杆拉手（两面，实拍）
-      put(2, 2.4, 20, s * 3.4, 100, w - 14, handleBarM);
-      [w - 23, w - 5].forEach(z => put(3, 2, 2, s * 2.2, 100, z, handleBarM));
-    });
-  });
-  const l1 = leaf(XD, DZ0 + 0.5, -FA, true);                                          // 第一扇：从北门框转进浴室
-  const l2 = leaf(XD - PW * Math.sin(FA), DZ0 + 0.5 + PW * Math.cos(FA), FA, false); // 第二扇：折回门轨
-  /* 开合：角度 a = FA·t。第一扇绕北门框转 -a；第二扇的铰链跟着第一扇的自由边走，自己转 +a（自由边始终在门轨 x=XD 上）。
-     a = 0 时两扇共面封住门洞 */
-  regDoor('bath', '浴室折门', 'dr-bath', false, t => {
-    const a = FA * t;
-    l1.rotation.y = -a;
-    l2.position.set(XD - PW * Math.sin(a), 0, DZ0 + 0.5 + PW * Math.cos(a)); l2.rotation.y = a;
-  }, [l1, l2]);
-}
-
-/* ---------- 独立厕所（北侧，靠玄关）：x 0–122，z -290..-215（宽 75 = 马桶约 40 ＋ 左右各约 17.5）。白色日式马桶 ＋ 温水洗净便座，靠西墙、朝东（门口） ---------- */
-{
-  const ZC = -252.5;                                                                  // 马桶中心线（房间南北居中）
-  rblock(4, 20, 30, 71.5, ZC - 21, ZC + 21, ceramicM, 3);                              // 水箱
-  rblock(4, 21.5, 71.3, 74.5, ZC - 22, ZC + 22, ceramicM, 1.4);                        // 水箱盖
-  cyl(2.2, 2.2, 0.6, 12.5, 74.7, ZC, chromeM, { cast: false });                        // 冲水按钮
-  rblock(8, 26, 0, 32, ZC - 14, ZC + 14, ceramicM, 4);                                 // 后身
-  /* 座便：平面是后平前圆的 D 形，往下逐渐收窄成底座 */
-  const dShape = (path, xb, xf, zc, hw) => {
-    const xm = xf - hw * 1.1, syc = -zc;
-    path.moveTo(xb, syc - hw); path.lineTo(xm, syc - hw);
-    path.absellipse(xm, syc, xf - xm, hw, -Math.PI / 2, Math.PI / 2, false);
-    path.lineTo(xb, syc + hw); path.lineTo(xb, syc - hw);
+  /* 洁具和电器：房间外壳不变，样子按实拍照片画。尺寸仍是 [估算] */
+  const ceramicM = mat(0xfbfbf9, { roughness: 0.16 });                      // 陶瓷 / 亚克力：亮白
+  const chromeM = mat(0xe4e6e8, { roughness: 0.12, metalness: 1 });          // 镀铬（龙头）
+  const steelM = mat(0xc4c8cb, { roughness: 0.32, metalness: 0.9 });         // 不锈钢（把手、厨具）
+  const blackGlassM = mat(0x0e0f11, { roughness: 0.08, metalness: 0.3 });    // 黑玻璃（微波炉观察窗、显示屏）
+  const plinthM = mat(0x2a2826, { roughness: 0.8 });
+  /* 平面里的圆角矩形（房间坐标 x、z）→ Shape / Path。Shape 的第二个坐标 = -z，配合 extrudeUp() 的旋转 */
+  function rrPath(path, x0, x1, z0, z1, r) {
+    const a0 = x0, a1 = x1, b0 = -z1, b1 = -z0;
+    r = Math.max(0.01, Math.min(r, (a1 - a0) / 2 - 0.01, (b1 - b0) / 2 - 0.01));
+    path.moveTo(a0 + r, b0);
+    path.lineTo(a1 - r, b0); path.quadraticCurveTo(a1, b0, a1, b0 + r);
+    path.lineTo(a1, b1 - r); path.quadraticCurveTo(a1, b1, a1 - r, b1);
+    path.lineTo(a0 + r, b1); path.quadraticCurveTo(a0, b1, a0, b1 - r);
+    path.lineTo(a0, b0 + r); path.quadraticCurveTo(a0, b0, a0 + r, b0);
     return path;
+  }
+  /* 把平面形状往上拉伸成 y0..y1 的实体；bv = 倒角（外轮廓会往外长 bv，所以调用前先内缩） */
+  function extrudeUp(shape, y0, y1, m, bv = 0, o = {}) {
+    let g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.1, y1 - y0 - 2 * bv), bevelEnabled: bv > 0,
+      bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: 16 });
+    g.rotateX(-Math.PI / 2);                                  // 拉伸方向 → y；Shape 的第二个坐标 → -z
+    g.translate(0, y0 + bv, 0);
+    if (o.warp) {                                             // 需要时逐点变形（例如马桶座往下收窄）
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const v = o.warp(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, v[0], v[1], v[2]); }
+    }
+    /* ExtrudeGeometry 的法线是一面一面的（曲面看起来有棱），合并重合的顶点后重新算成平滑法线 */
+    g.deleteAttribute('normal');
+    g = mergeVertices(g);
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = o.cast !== false; mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+  }
+  /* 一圈「壁」：外圆角矩形 x0..x1 × z0..z1，壁厚 wall，内圈圆角 rIn（浴缸、洗手盆、水槽、防水盘） */
+  function basinWall(x0, x1, z0, z1, y0, y1, wall, rIn, rOut, m, bv = 1) {
+    const s = rrPath(new THREE.Shape(), x0 + bv, x1 - bv, z0 + bv, z1 - bv, rOut - bv);
+    s.holes.push(rrPath(new THREE.Path(), x0 + wall - bv, x1 - wall + bv, z0 + wall - bv, z1 - wall + bv, rIn + bv));
+    return extrudeUp(s, y0, y1, m, bv);
+  }
+  const cyl = (r0, r1, h, x, y, z, m, o = {}) => {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, o.seg || 24), m);
+    c.position.set(x, y, z);
+    if (o.rx) c.rotation.x = o.rx;
+    if (o.rz) c.rotation.z = o.rz;
+    c.castShadow = o.cast !== false; c.receiveShadow = true;
+    scene.add(c);
+    return c;
   };
-  extrudeUp(dShape(new THREE.Shape(), 24, 60, ZC, 16), 0, 37, ceramicM, 2, { warp: (x, y, z) => {
-    const k = Math.min(1, Math.max(0, y / 30)), s = k * k * (3 - 2 * k);
-    return [22 + (x - 22) * (0.72 + 0.28 * s), y, ZC + (z - ZC) * (0.62 + 0.38 * s)];
-  } });
-  /* 温水洗净便座：D 形座圈 ＋ 后部的洗净机身 ＋ 竖起的盖子 ＋ 南侧的操作面板 */
-  const seat = dShape(new THREE.Shape(), 23.6, 61.2, ZC, 17.6);
-  seat.holes.push(new THREE.Path().absellipse(45, -ZC, 13, 11.6, 0, Math.PI * 2, false));
-  extrudeUp(seat, 37, 40, mat(0xf6f5f2, { roughness: 0.3 }), 0.8);
-  const water = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0x8fadb8, { roughness: 0.05, metalness: 0.1 }));
-  water.rotation.x = -Math.PI / 2; water.scale.set(12, 10.5, 1);
-  water.position.set(45, 37.15, ZC); water.receiveShadow = true; scene.add(water);
-  rblock(20, 31, 37, 46, ZC - 17, ZC + 17, ceramicM, 3);                               // 洗净机身
-  rblock(20.5, 23, 46, 84, ZC - 16, ZC + 16, mat(0xf6f5f2, { roughness: 0.3 }), 1.2);  // 竖起的盖子（靠着水箱）
-  rblock(24, 42, 38, 44, ZC + 17, ZC + 22, ceramicM, 1.5);                             // 侧边操作面板
-  [28, 32, 36].forEach(x => block(x, x + 2.4, 44, 44.3, ZC + 18.5, ZC + 20.5, mat(0x7fa6c4), { cast: false }));
-  /* 北墙（从门口看右手边）上的卷纸架，在马桶前沿附近（实拍）：白色带盖的那种 */
-  rblock(56, 72, 64, 72, -290, -283, mat(0xf3f2ee, { roughness: 0.35 }), 1.5);
-  cyl(5.5, 5.5, 11, 64, 62, -284.5, mat(0xfbfbf9, { roughness: 0.9 }), { rz: Math.PI / 2 });
-  /* 马桶上方贯通整面西墙的搁板（实拍：高约 175，上面放着收纳箱）[估算] */
-  rblock(0, 30, 173, 175, -290, -215, mat(0xf2efe8, { roughness: 0.5 }), 0.4);
-  rblock(4, 28, 175, 191, -270, -238, mat(0x2a2b2e, { roughness: 0.5 }), 0.8);       // 收纳箱（深色）
-  rblock(5, 27, 191, 199, -268, -240, mat(0xe8e2d6, { roughness: 0.7 }), 0.6);       // 收纳箱（浅色纸盒）
-  rblock(6, 26, 199, 209, -263, -245, mat(0xb8432f, { roughness: 0.6 }), 0.6);       // 收纳箱（红色）
-  /* 搁板左边（南头，从门口看）的清洁剂瓶罐和替换装（实拍）[示意] */
-  [[10, -222, 2.6, 22, 0xf2f2f0], [17, -224, 2.2, 18, 0x9fb7c9], [10, -230, 2.4, 16, 0xe8e4dc], [20, -231, 3, 12, 0xd8d2c6]].forEach(([x, z, r, h, c]) =>
-    cyl(r, r * 0.9, h, x, 175 + h / 2, z, mat(c, { roughness: 0.4 })));
-  rblock(4, 16, 175, 188, -236, -226, mat(0xf4f3ef, { transparent: true, opacity: 0.85, roughness: 0.3 }), 1.5);   // 塑料袋装的替换装
-  /* 厕所天花板（新加，俯视时淡出）＋ 小圆吸顶灯（新加）：小房间，聚光 intensity 4.5 万 → 地面照度约 0.8，墙面更亮 */
-  ceiling(0, 122, -290, -215);
-  const tl = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 3, 32),          // 扁圆吸顶灯（实拍）
-    mat(0xffffff, { emissive: 0xfff6e8, emissiveIntensity: 0.9, roughness: 0.3 }));
-  tl.position.set(80, H - 1.5, -252.5); scene.add(tl);
-  block(36, 54, H - 0.6, H, -262, -244, mat(0xe9e7e1, { roughness: 0.6 }), { cast: false });   // 换气口格栅
-  tl.userData.lightId = 'toilet';
-  regLight('toilet', '厕所灯', 'l-toilet', [spot(72, H - 6, -252.5, 45000, 0.95, 320)], [{ m: tl.material, max: 0.9 }]);
 
-  /* 厕所门：米木色（和卧室门、洗衣机门一样），门洞 z -284..-221（63 宽，两边只剩约 6 cm 墙），北侧铰链，向走廊开约 45°（关 = 0，贴门洞） */
-  casingX(130, 1, -284, -221, 200, beigeCasingM, 1);
-  casingX(122, -1, -284, -221, 200, beigeCasingM, 1);
-  const td = swingDoor(126, -283, 61, 198, 3.5, 45 * Math.PI / 180, beigeDoorM, (put, w, h, t) => {
-    put(t + 0.2, h - 12, 0.3, 0, h / 2 + 0.5, 21, grooveM);                          // 竖向装饰缝
-    put(t + 4, 4, 4, 0, 95, w - 6, leverM);                                           // 拉手底座
-    [-1, 1].forEach(s => put(1.6, 1.6, 11, s * (t / 2 + 2), 95, w - 11, leverM));     // 拉手（两面，朝铰链方向）
+  /* ===== 按实拍（2026-11 视频）重画：走廊 / 整体浴室 / 厕所 / 厨房 / 冰箱 / 洗衣机凹室 / 玄关。尺寸仍是 [估算] ===== */
+  /* 走廊地板：刷白的浅木纹（板沿南北铺，和走廊同向）；一张图 = 120×120 cm */
+  const whiteFloorTex = canvasTex(1024, (g, S) => {
+    const px = S / 120, pw = 15 * px;
+    for (let c = 0; c < 8; c++) {
+      let y = -rnd() * 90 * px;
+      while (y < S) {
+        const len = (70 + rnd() * 40) * px;
+        g.fillStyle = hsl(36 + rnd() * 10, 5 + rnd() * 6, 85 + rnd() * 7);
+        g.fillRect(c * pw, y, pw, len);
+        for (let k = 0; k < 22; k++) {                          // 淡淡的灰色木纹
+          g.strokeStyle = hsl(30, 8, 56 + rnd() * 18, 0.06 + rnd() * 0.1);
+          g.lineWidth = 0.6 + rnd() * 1.4;
+          const x0 = c * pw + rnd() * pw;
+          g.beginPath(); g.moveTo(x0, y);
+          g.bezierCurveTo(x0 + (rnd() - 0.5) * 6, y + len * 0.33, x0 + (rnd() - 0.5) * 6, y + len * 0.66, x0 + (rnd() - 0.5) * 4, y + len);
+          g.stroke();
+        }
+        g.fillStyle = 'rgba(120,112,104,0.45)';                // 板头接缝
+        g.fillRect(c * pw, y, pw, 1.2);
+        y += len;
+      }
+      g.fillStyle = 'rgba(120,112,104,0.5)';                   // 板与板之间的缝
+      g.fillRect(c * pw, 0, 1.4, S);
+    }
   });
-  rblock(130, 131, 108, 120, -216, -208, mat(0xf7f6f2, { roughness: 0.4 }), 0.5);   // 门南侧墙上的开关面板（实拍）
-  regDoor('toilet', '厕所门', 'dr-toilet', false, t => { td.rotation.y = t * 45 * Math.PI / 180; }, [td]);
-}
-
-/* ---------- 厨房（东墙一线，柜门朝西）：x 255–315，z -200..-90，台面高 85 ----------
-   浅木色下柜门；炉下左侧（北）一扇小黑门；白色台面；南段水槽；两口煤气灶；白色抽油烟机；
-   水槽上方浅木色吊柜，吊柜下挂杆挂着平底锅、汤勺、漏勺、锅铲 */
-{
-  const kWoodM = woodMat(28, 42, 64, { roughness: 0.5 });                             // 浅木色（偏暖的枫木色）
-  const carcM = mat(0xeeece6, { roughness: 0.55 }), ctM = mat(0xf6f6f3, { roughness: 0.3 });
-  const darkDoorM = mat(0x1b1c1e, { roughness: 0.35 });
-  const SZ0 = -146, SZ1 = -100, SX0 = 263, SX1 = 303;                                 // 水槽开口
-  block(259, W, 0, 9, -199, -91, mat(0xd9d5cc), { cast: false });                    // 内收踢脚
-  block(257, W, 9, 63, -200, -90, carcM);                                             // 柜体
-  block(257, W, 63, 82, -200, SZ0, carcM);
-  block(257, W, 63, 82, SZ1, -90, carcM);
-  block(257, SX0, 63, 82, SZ0, SZ1, carcM);
-  block(SX1, W, 63, 82, SZ0, SZ1, carcM);
-  /* 柜门：北段（炉下）上面一扇小黑门、下面一扇木门；南段（水槽下）一整扇木门 */
-  rblock(255.8, 257.2, 57, 81.5, -199.7, -170.3, darkDoorM, 0.5);
-  rblock(255.1, 255.9, 77, 78, -196, -188, steelM, 0.3);
-  rblock(255.8, 257.2, 10, 56.4, -199.7, -170.3, kWoodM, 0.5);
-  rblock(255, 255.9, 51.5, 52.7, -196, -184, steelM, 0.4);
-  rblock(255.8, 257.2, 10, 81.5, -169.7, -90.3, kWoodM, 0.5);
-  rblock(255, 255.9, 76.5, 77.7, -165, -149, steelM, 0.4);
-  /* 白色台面（开水槽洞）＋ 偏暗的不锈钢水槽 ＋ 单把手龙头 */
-  const ct = rrPath(new THREE.Shape(), 255.4, W - 0.4, -199.6, -90.4, 0.6);
-  ct.holes.push(rrPath(new THREE.Path(), SX0 + 1, SX1 - 1, SZ0 + 1, SZ1 - 1, 4));
-  extrudeUp(ct, 82, 85, ctM, 0.4);
-  const sinkM = mat(0xb4b9bd, { roughness: 0.34, metalness: 0.85 });   // 不锈钢水槽（实拍）
-  basinWall(SX0, SX1, SZ0, SZ1, 64, 85.3, 1.2, 4, 5, sinkM, 0.3);
-  block(SX0 + 1, SX1 - 1, 64, 65.5, SZ0 + 1, SZ1 - 1, sinkM, { cast: false });
-  cyl(2.4, 2.4, 0.3, 283, 65.7, -123, plinthM, { cast: false });
-  /* 单把手龙头：底座 ＋ 往上再弯回水槽的弯管出水嘴（实拍是弯管）＋ 后面的把手 */
-  cyl(2, 2.2, 5, 308, 87.5, -123, chromeM);
-  const spout = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(308, 89, -123), new THREE.Vector3(308, 101, -123), new THREE.Vector3(306.5, 106.5, -123),
-    new THREE.Vector3(302, 107, -123), new THREE.Vector3(299, 103.5, -123), new THREE.Vector3(298.6, 99.5, -123)]), 40, 0.95, 12), chromeM);
-  spout.castShadow = true; scene.add(spout);
-  cyl(1.2, 1.2, 1.4, 298.6, 98.8, -123, chromeM);                                     // 出水口
-  rblock(309, 314, 94, 95.6, -124.2, -121.8, chromeM, 0.6);                           // 把手（朝后）
-  fadable(block(313, W, 85, 150, -200, -90, mat(0xf5f4f0, { roughness: 0.3 }), { cast: false }), 1, 0);   // 白色墙板
-  /* 两口煤气灶：白色珐琅机身 ＋ 黑色前面板和旋钮 ＋ 黑色锅架 */
-  rblock(260, 311, 85, 93, -198, -154, mat(0xe9e8e4, { roughness: 0.35, metalness: 0.2 }), 1.2);
-  block(259.4, 260.2, 86, 92, -196, -156, darkDoorM, { cast: false });
-  const grateM = mat(0x161718, { roughness: 0.6 });
-  [-187, -165].forEach(z => {
-    cyl(4.2, 4.6, 1.6, 287, 93.8, z, mat(0x2a2b2d, { roughness: 0.5 }));
-    const gr = new THREE.Mesh(new THREE.TorusGeometry(8, 0.6, 6, 24), grateM);
-    gr.rotation.x = Math.PI / 2; gr.position.set(287, 95.2, z); gr.castShadow = true; scene.add(gr);
-    block(286.4, 287.6, 93, 95.8, z - 9, z - 5.5, grateM); block(286.4, 287.6, 93, 95.8, z + 5.5, z + 9, grateM);
-    block(278, 281.5, 93, 95.8, z - 0.6, z + 0.6, grateM); block(292.5, 296, 93, 95.8, z - 0.6, z + 0.6, grateM);
-    cyl(1.6, 1.6, 1.8, 259, 89, z, darkDoorM, { rz: Math.PI / 2 });                   // 旋钮
+  /* 整体浴室一体式防水地面：白色，细密的防滑方格；一张图 = 30×30 cm */
+  const ubFloorTex = canvasTex(256, (g, S) => {
+    g.fillStyle = '#f1f1ed'; g.fillRect(0, 0, S, S);
+    const n = 16, c = S / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(i * c + 3, j * c + 3, c - 6, c - 6);
+      g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(i * c + 3, j * c + 3, c - 6, 1.5);
+    }
   });
-  /* 白色抽油烟机（炉上方）＋ 到顶的排烟管罩 */
-  const hoodM = mat(0xf3f3f0, { roughness: 0.4, metalness: 0.1 });
-  rblock(270, W, 166, 198, -200, -152, hoodM, 1.5);
-  block(269.6, 270.3, 186, 191, -183, -169, mat(0xc9ccce), { cast: false });
-  block(288, W, 198, H, -194, -158, hoodM, { cast: false });
-  /* 浅木色吊柜（水槽上方）＋ 下沿拉手 ＋ 白色底板 */
-  rblock(280, W, 150, 232, -151, -91, kWoodM, 1);
-  block(281, W - 1, 149.4, 150.2, -150, -92, mat(0xf2f1ec), { cast: false });
-  rblock(279, 280.2, 155, 156.4, -146, -132, steelM, 0.4);
-  /* 吊柜下的 LED 灯条（新加）＋ 一盏朝台面斜照的聚光：离台面约 62 cm，intensity 1.2 万 → 台面照度约 3 */
-  const ledM = mat(0xffffff, { emissive: 0xfff1dc, emissiveIntensity: 1.2, roughness: 0.4 });
-  block(282, 284, 148.6, 149.4, -149, -93, ledM, { cast: false }).userData.lightId = 'kitchen';
-  regLight('kitchen', '厨房灯', 'l-kitchen', [spot(283, 147, -121, 12000, 1.15, 240, 274, 85, -121)], [{ m: ledM, max: 1.2 }]);
-  /* 吊柜下的黑色挂杆 ＋ S 钩，挂平底锅、汤勺、漏勺、锅铲 */
-  const rackM = mat(0x1c1c1e, { roughness: 0.5, metalness: 0.4 });
-  const utM = mat(0xc4c8cb, { roughness: 0.32, metalness: 0.9, side: THREE.DoubleSide });
-  block(287, 288.2, 145, 146.2, -149, -94, rackM);
-  [-147, -96].forEach(z => block(287, 288.2, 146, 149.4, z - 0.6, z + 0.6, rackM));
-  const hook = (z, yb) => block(287.3, 287.9, yb, 145, z - 0.3, z + 0.3, steelM);
-  hook(-140, 139);
-  block(286.8, 288.8, 123, 139.5, -141.2, -138.8, rackM);                              // 平底锅柄
-  const pan = new THREE.Mesh(new THREE.CylinderGeometry(12, 11, 3, 32), rackM);
-  pan.rotation.z = Math.PI / 2; pan.position.set(288, 111.5, -140); pan.castShadow = true; scene.add(pan);
-  const panRim = new THREE.Mesh(new THREE.TorusGeometry(12, 0.8, 8, 32), rackM);
-  panRim.rotation.y = Math.PI / 2; panRim.position.set(288, 111.5, -140); scene.add(panRim);
-  [[-128, 3.6], [-120, 4.6]].forEach(([z, r]) => {                                    // 汤勺、漏勺
-    hook(z, 142);
-    cyl(0.5, 0.5, 26, 287.6, 129, z, utM);
-    const bowl = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), utM);
-    bowl.position.set(287.6, 116 + r * 0.3, z); bowl.castShadow = true; scene.add(bowl);
+  /* 玄关：浅色石纹地砖，40 cm 一块；一张图 = 80×80 cm */
+  const marbleTex = canvasTex(512, (g, S) => {
+    g.fillStyle = '#ecebe7'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(120,120,125,${rnd() * 0.05})`; g.fillRect(rnd() * S, rnd() * S, 2, 2); }
+    for (let k = 0; k < 18; k++) {                              // 灰色石纹
+      g.strokeStyle = `rgba(110,112,118,${0.12 + rnd() * 0.25})`; g.lineWidth = 0.6 + rnd() * 1.8;
+      let x = rnd() * S, y = rnd() * S;
+      g.beginPath(); g.moveTo(x, y);
+      for (let s = 0; s < 6; s++) { x += (rnd() - 0.3) * 60; y += (rnd() - 0.5) * 50; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.fillStyle = '#c9c6c0';
+    for (let i = 0; i <= 2; i++) { g.fillRect(i * S / 2 - 1.5, 0, 3, S); g.fillRect(0, i * S / 2 - 1.5, S, 3); }
   });
-  hook(-111, 142);                                                                     // 锅铲
-  cyl(0.5, 0.5, 22, 287.6, 131, -111, utM);
-  block(287.2, 288, 110, 120, -114.5, -107.5, utM);
-}
+  block(122, W, -6, 0, -290, 0, mat(0xffffff, { map: tiled(whiteFloorTex, W - 122, 290, 120), roughness: 0.5 }), { cast: false });   // 走廊 + 厨房：刷白浅木纹
+  block(0, 122, -6, 0, -215, 0, mat(0xffffff, { map: tiled(ubFloorTex, 122, 215, 30), roughness: 0.6 }), { cast: false });            // 整体浴室：一体式防水白地
+  block(0, 122, -6, 0, -290, -215, mat(0xd6d0c4, { roughness: 0.55 }), { cast: false });                                               // 厕所：浅灰米色软地板（实拍，没有砖缝）
+  block(121.5, 130.5, 0, 0.8, -284, -221, woodMat(24, 40, 40, { roughness: 0.5 }), { cast: false });                                     // 厕所门口的木色门槛（实拍）
+  block(122, W, -6, -3, NZ, -290, mat(0xffffff, { map: tiled(marbleTex, W - 122, 100, 80), roughness: 0.3 }), { cast: false });        // 玄关：浅色石纹地砖
 
-/* ---------- 冰箱（厨房南侧，靠卧室）：白色双门小冰箱，高 120，门朝走廊；顶上一台白色微波炉 ---------- */
-{
-  const fM = mat(0xf4f3ef, { roughness: 0.35, metalness: 0.05 });
-  rblock(262, 314, 1, 120, -77, -19, fM, 2.5);                                        // 箱体
-  block(263, 312, 0, 1.2, -75, -21, plinthM, { cast: false });
-  rblock(259.2, 262.4, 80, 119.4, -76.6, -19.4, fM, 1.2);                             // 上门（冷冻）
-  rblock(259.2, 262.4, 2, 79.2, -76.6, -19.4, fM, 1.2);                               // 下门（冷藏）
-  block(258.9, 259.4, 82, 96, -76, -73.5, mat(0xd2d1cc), { cast: false });           // 门边的竖向拉手凹位
-  block(258.9, 259.4, 60, 77, -76, -73.5, mat(0xd2d1cc), { cast: false });
-  block(258.9, 259.3, 110, 112, -50, -42, mat(0xa8aaac), { cast: false });           // 小铭牌
-  /* 微波炉：门朝西，观察窗在北、操作面板在南 */
-  const mwM = mat(0xf6f6f4, { roughness: 0.35 });
-  rblock(268, 312, 120, 148, -72, -24, mwM, 1.5);
-  rblock(267.2, 268.4, 121.5, 146.5, -71.4, -37, mwM, 0.6);                           // 门
-  block(266.9, 267.3, 126, 142, -67, -42, blackGlassM, { cast: false });              // 观察窗
-  block(267.5, 268.1, 138, 142, -34, -27, blackGlassM, { cast: false });              // 显示屏
-  for (let i = 0; i < 4; i++) block(267.5, 268.1, 124 + i * 3.4, 126 + i * 3.4, -34, -27, mat(0xbfc2c4), { cast: false });
-  for (let i = 0; i < 6; i++) block(285, 305, 127 + i * 2.6, 128 + i * 2.6, -24.15, -23.85, mat(0x9a9c9e), { cast: false });   // 侧面散热格栅
-}
-
-/* ---------- 洗衣机凹室（厨房北侧、靠玄关）：x 252–315，z -290..-200，米木色门（开着一半）＋ 墙上水龙头 ---------- */
-{
-  fadable(block(252, W, 0, H, -290, -286, wallMat, { cast: false }), 0, -1);         // 北隔墙
-  fadable(block(252, W, 0, H, -204, -200, wallMat, { cast: false }), 0, 1);          // 南隔墙（和厨房之间）
-  fadable(block(252, 255, 0, H, -286, -280, wallMat, { cast: false }), -1, 0);       // 门洞两侧
-  fadable(block(252, 255, 0, H, -210, -204, wallMat, { cast: false }), -1, 0);
-  fadable(block(252, 255, 200, H, -280, -210, wallMat, { cast: false }), -1, 0);     // 门洞上方
-  casingX(252, -1, -280, -210, 200, beigeCasingM, -1);
-  /* 米木色门：北侧铰链，向走廊拉开约 65°（实拍里手正拉着这扇门） */
-  const wd = swingDoor(253.5, -279, 68, 198, 3, -65 * Math.PI / 180, beigeDoorM, (put, w, h, t) => {
-    put(t + 0.2, h - 12, 0.3, 0, h / 2 + 0.5, 22, grooveM);
-    [-1, 1].forEach(s => put(2.2, 7, 2, s * (t / 2 + 1), 100, w - 5, leverM));        // 小拉手（两面）
-  });
-  regDoor('washer', '洗衣机门', 'dr-washer', false, t => { wd.rotation.y = -t * 65 * Math.PI / 180; }, [wd]);   // 关 = 0 封住凹室口
-  /* 东墙上的洗衣机水龙头 ＋ 进水软管；南隔墙上的插座 */
-  /* 洗衣机用止水栓（实拍）：东墙上的镀铬水龙头——墙座 ＋ 横向阀体 ＋ 顶上的扁把手 ＋ 朝下的出水口和快接头 */
-  cyl(3.2, 3.2, 1.2, 314.4, 120, -246, chromeM, { rz: Math.PI / 2 });                // 墙座
-  cyl(1.7, 1.7, 9, 309.5, 120, -246, chromeM, { rz: Math.PI / 2 });                  // 阀体
-  cyl(1, 1, 3, 308, 122.5, -246, chromeM);                                            // 把手轴
-  rblock(306.6, 309.4, 124, 125.2, -251, -241, chromeM, 0.5);                         // 扁把手
-  cyl(1.4, 1.4, 6, 305.6, 116.5, -246, chromeM);                                      // 出水口（朝下）
-  cyl(2.2, 2.2, 3.2, 305.6, 112.4, -246, chromeM);                                    // 快接头
-  const inHose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(305.6, 111, -246), new THREE.Vector3(306, 101, -244), new THREE.Vector3(304, 92, -240)]), 16, 0.8, 8),
-    mat(0xf2f2f0, { roughness: 0.5 }));
-  scene.add(inHose);
-  block(300, 308, 118, 130, -204.6, -204, mat(0xf6f5f1, { roughness: 0.4 }), { cast: false });
-  /* 洗衣机：上开盖波轮式，银色机身 ＋ 黑色顶盖，放在白色防水盘里 */
-  basinWall(255, W, -282, -215, 0, 5, 3, 3, 4, mat(0xf4f4f2, { roughness: 0.5 }), 0.6);   // 防水盘
-  block(258, W - 3, 0, 1.5, -279, -218, mat(0xe9e9e6), { cast: false });
-  const silverM = mat(0xb8bbbe, { roughness: 0.35, metalness: 0.55 });
-  const lidM = mat(0x16171a, { roughness: 0.25, metalness: 0.2 });
-  rblock(262, 311, 5, 86, -273, -224, silverM, 3);                                    // 银色机身
-  rblock(261.5, 311.5, 84, 90, -273.5, -223.5, lidM, 2);                              // 黑色顶框
-  rblock(275, 309, 89.5, 91.6, -270, -227, lidM, 1.5);                                // 上开盖
-  block(279, 287, 91.5, 91.9, -259, -238, mat(0x2c2d31), { cast: false });           // 盖上的把手凹槽
-  rblock(263, 273, 89.5, 90.8, -270, -227, mat(0x24252a, { roughness: 0.3 }), 0.3);   // 前沿操作面板
-  for (let i = 0; i < 6; i++) block(266, 269, 90.8, 91.1, -266 + i * 6, -263.5 + i * 6, mat(0xdadcdf), { cast: false });
-}
-
-/* ---------- 玄关：浅色入户门（顶上闭门器）＋ 西墙通壁鞋柜（进门右手，整面墙，两扇平开门） ---------- */
-{
-  const doorM = mat(0xe9e5dc, { roughness: 0.5 }), metalM = mat(0xb8bcbf, { metalness: 0.8, roughness: 0.3 });
-  /* 入户门：绕东侧铰链（x=230，门扇室内面 z=NZ-2）转，向内（朝南、玄关里）开 85°；拉手（西侧）和闭门器都在门扇上。
-     组内坐标 = 房间坐标减去铰链点 (230, NZ-2)，数值和原来的静态门一致 */
-  const entry = collect(230, NZ - 2, () => {
-    fadable(block(150, 230, 0, 200, NZ - 6, NZ - 2, doorM, { cast: false }), 0, -1);   // 门扇
-    cyl(2.2, 2.2, 6, 157, 95, NZ + 1, metalM, { rx: Math.PI / 2 });                    // 拉手
-    block(156, 170, 94, 96.4, NZ + 3, NZ + 5, metalM);
-    block(172, 198, 191, 197, NZ - 2, NZ + 4, metalM);                                 // 闭门器
-    block(186, 212, 194, 196, NZ + 3, NZ + 5.5, metalM);
-    /* 门内侧的两个挂钩（实拍：拉手右边、齐肩高，一个挂着帽子）*/
-    [[194, 152], [204, 158]].forEach(([x, y]) => {
-      block(x - 0.8, x + 0.8, y - 2, y + 2, NZ - 2, NZ - 0.6, metalM);
-      block(x - 0.5, x + 0.5, y - 2, y - 1, NZ - 0.6, NZ + 1.8, metalM);
-      block(x - 0.5, x + 0.5, y - 2, y + 0.6, NZ + 1.2, NZ + 1.8, metalM);
+  /* 走廊 / 玄关天花板 ＋ 一路圆形嵌入式筒灯。相机高过层高（俯视、斜俯视）时天花板自动淡出 */
+  ceiling(122, W, NZ, -T);
+  {
+    const trimM = mat(0xf4f4f2, { roughness: 0.4 });
+    /* 走廊三盏（z -55 / -150 / -245）共用一盏真实聚光（放在中间那盏的位置），玄关一盏单独一组 */
+    const hallM = mat(0xffffff, { emissive: 0xfff2dc, emissiveIntensity: 1.3, roughness: 0.4 }), entryM = hallM.clone();
+    [-55, -150, -245, -335].forEach(z => {
+      const id = z < -300 ? 'entry' : 'hall';
+      cyl(7, 7, 0.8, 192, H - 0.4, z, trimM, { cast: false }).userData.lightId = id;
+      cyl(5.2, 5.2, 0.4, 192, H - 0.95, z, id === 'entry' ? entryM : hallM, { cast: false }).userData.lightId = id;
     });
-  });
-  regDoor('entry', '入户门', 'dr-entry', false, t => { entry.rotation.y = t * 85 * Math.PI / 180; }, [entry]);
-  /* 鞋柜：进门右手＝西墙（管井东侧 x=122）。沿玄关整面西墙（z NZ..-290，约 100 cm）；
-     进深 28 cm，收到入户门西框 x=150，不挡门。高度 210 cm（接近门高，不到层高 240）——
-     按「整面墙鞋柜」做成通高柜，而不是原来的 100 cm 矮柜。米木色，两扇平开门。 */
-  const x0 = 122, x1 = 150, zb = NZ + 1, zt = -291, mid = (zb + zt) / 2, shH = 210;
-  const shoeInM = woodMat(40, 10, 88, { roughness: 0.65 });                          // 近乎白米色（实拍）
-  const shoeDoorM = woodMat(40, 9, 91, { roughness: 0.55 });                          // 门板：白米色，木纹很淡
-  block(x0, x1, 0, 6, zb, zt, mat(0xd8d4cc), { cast: false });                        // 踢脚
-  block(x0, x0 + 2.5, 6, shH, zb, zt, shoeInM);                                       // 背板
-  block(x0, x1 - 2.5, 6, shH, zb, zb + 2.2, shoeInM);                                 // 北侧板
-  block(x0, x1 - 2.5, 6, shH, zt - 2.2, zt, shoeInM);                                 // 南侧板
-  block(x0, x1 - 2.5, shH - 3, shH, zb, zt, shoeInM);                                 // 顶板
-  block(x0 + 2.5, x1 - 2.5, 6, 7.2, zb + 2, zt - 2, shoeInM);                         // 底板
-  block(x0 + 2.5, x1 - 2.5, 104, 106, zb + 2, zt - 2, shoeInM);                       // 中隔板
-  const dw = mid - zb - 0.5, dh = shH - 8, dt = 2.4, open = 22 * Math.PI / 180;
-  const doorExtra = (put, w, h, t) => {
-    put(t + 1.6, 2.4, 2.4, 0, 100, w - 3.2, leverM);                                 // 门缝边上的小方扣（实拍）
-  };
-  const sn = swingDoor(x1 - 1.2, zb + 0.3, dw, dh, dt, open, shoeDoorM, doorExtra);   // 北扇：北侧铰链，向内开
-  const ss = swingDoor(x1 - 1.2, zt - 0.3, dw, dh, dt, Math.PI - open, shoeDoorM, doorExtra);   // 南扇：南侧铰链，向内开
-  /* 两扇联动：关 = 北扇 0、南扇 π（共面封住柜口），开 = 现在的 22°（再大会挡路 / 挡镜头） */
-  regDoor('shoe', '鞋柜', 'dr-shoe', false, t => { sn.rotation.y = open * t; ss.rotation.y = Math.PI - open * t; }, [sn, ss]);
-}
+    regLight('hall', '走廊筒灯', 'l-down', [spot(192, H - 3, -150, 60000, 1.0, 380)], [{ m: hallM, max: 1.3 }]);
+    regLight('entry', '玄关筒灯', 'l-entry', [spot(192, H - 3, -335, 45000, 1.0, 330)], [{ m: entryM, max: 1.3 }]);
+  }
 
-/* 走廊西墙（浴室外墙）上、浴室门和卧室门之间的白色面板（实拍：浴室换气干燥 / 热水器遥控）＋ 旁边的开关 */
-{
-  const plateM = mat(0xf7f6f2, { roughness: 0.4 });
-  rblock(130, 131.6, 127, 141, -44, -31, plateM, 0.6);
-  block(131.6, 131.8, 134, 139, -42, -33, mat(0x2a3238, { roughness: 0.2 }), { cast: false });   // 显示屏
-  [-41, -38, -35].forEach(z => block(131.6, 132, 129, 131, z - 1, z + 1, mat(0xdadbd6)));        // 按钮
-  rblock(130, 131.4, 121, 133, -26, -19, plateM, 0.5);                                         // 开关面板
+  /* 米木色门（厕所门、洗衣机凹室门和卧室门是一种颜色）和通用平开门：门扇局部 z 0..w 是门宽方向，铰链在 z = 0 */
+  const beigeDoorM = woodMat(40, 30, 82, { roughness: 0.6 });
+  const beigeCasingM = woodMat(40, 26, 80, { roughness: 0.55 });
+  const leverM = mat(0xd6d9db, { metalness: 0.9, roughness: 0.2 });
+  const grooveM = mat(0xb4ab9a, { roughness: 0.7 });
+  function swingDoor(px, pz, w, h, t, ang, leafM, extra) {
+    const g = new THREE.Group();
+    g.position.set(px, 0, pz); g.rotation.y = ang;
+    const put = (sx, sy, sz, x, y, z, m) => {
+      const k = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m);
+      k.position.set(x, y, z); k.castShadow = true; k.receiveShadow = true; g.add(k); return k;
+    };
+    if (leafM) put(t, h, w, 0, h / 2 + 0.5, w / 2, leafM);                // leafM = null：门扇自己在 extra 里拼
+    if (extra) extra(put, w, h, t);
+    scene.add(g);
+    return g;
+  }
+  /* 门套：贴在 x = xf 的墙面上（dx = 往外凸的方向 ±1），门洞 z a..b，高 top；nx = 跟着哪面墙淡出 */
+  function casingX(xf, dx, a, b, top, m, nx) {
+    const x0 = Math.min(xf, xf + dx * 1.4), x1 = Math.max(xf, xf + dx * 1.4);
+    [block(x0, x1, 0, top + 4, a - 4, a, m, { cast: false }),
+     block(x0, x1, 0, top + 4, b, b + 4, m, { cast: false }),
+     block(x0, x1, top, top + 4, a, b, m, { cast: false })].forEach(k => fadable(k, nx, 0));
+  }
+
+  /* ---------- 整体浴室（南侧，靠卧室）：x 0–122，z -215..0（内净 z -207..-10）。全白日式整体浴室，里面没有马桶 ----------
+     浴缸东西向沿南墙；洗手盆（宽 48）＋ 镜子（45×60）在西墙、靠浴缸北沿（从门口看偏左）；门洞 z -172..-108 */
+  {
+    const ubM = mat(0xf7f7f4, { roughness: 0.35 });
+    const BZ0 = -207, BZ1 = -10;                                                         // 内净南北范围
+    const DZ0 = -172, DZ1 = -108;                                                        // 折叠门洞
+    /* 白色墙板（贴在四面墙内侧，高到 220 的浴室天花）。内墙不参与自动隐藏，否则从门口看会穿到卧室 */
+    block(0, 1, 0, 220, BZ0, BZ1, ubM, { cast: false });                                  // 西
+    block(0, 122, 0, 220, BZ1 - 1, BZ1, ubM, { cast: false });                            // 南
+    block(0, 122, 0, 220, BZ0, BZ0 + 1, ubM, { cast: false });                            // 北
+    block(121, 122, 0, 220, BZ0 + 1, DZ0, ubM, { cast: false });                          // 东（门洞北）
+    block(121, 122, 0, 220, DZ1, BZ1 - 1, ubM, { cast: false });                          // 东（门洞南）
+    block(121, 122, 200, 220, DZ0, DZ1, ubM, { cast: false });                            // 东（门洞上）
+    {                                                                                       // 浴室天花板（俯视时淡出），同样带一点自发光
+      const bc = fadableUp(block(0, 122, 220, 221.5, BZ0, BZ1, ubM, { cast: false }), 222);
+      bc.material.emissive.set(0xfff6ea); bc.material.emissiveIntensity = 0.4;
+      ceilMats.push(bc.material);
+    }
+
+    /* 浴缸：东西向沿南墙，x 2–120（长 118），z -76..-12（宽 64），高 52 */
+    basinWall(2, 120, -76, -12, 0, 52, 7, 14, 6, ceramicM, 1.5);
+    rblock(8, 114, 0, 14, -70, -18, ceramicM, 3);                                       // 缸底
+    cyl(2.6, 2.6, 0.4, 18, 14.2, -44, chromeM, { cast: false });                        // 下水口（西头）
+    /* 西墙上、浴缸西头上方的混水龙头 ＋ 白色花洒软管 ＋ 花洒挂座 */
+    cyl(1.6, 1.6, 20, 3, 68, -44, chromeM, { rx: Math.PI / 2 });
+    [-53, -35].forEach(z => cyl(2.4, 2.4, 3, 3, 68, z, chromeM, { rx: Math.PI / 2 }));
+    cyl(1.1, 1.1, 8, 7, 66, -44, chromeM, { rz: Math.PI / 2 });                          // 出水嘴（朝东）
+    const hoseM = mat(0xf2f2f0, { roughness: 0.4 });
+    const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(4, 68, -54), new THREE.Vector3(7, 57, -61), new THREE.Vector3(7, 78, -68),
+      new THREE.Vector3(5.5, 120, -71), new THREE.Vector3(5.5, 144, -71)]), 40, 0.8, 8), hoseM);
+    hose.castShadow = true; scene.add(hose);
+    rblock(1, 5, 146, 153, -74, -68, hoseM, 1);                                         // 花洒挂座
+    cyl(1.3, 1.6, 16, 5.5, 152, -71, hoseM);                                            // 花洒手柄
+    cyl(3.6, 2.4, 3, 6.5, 161.5, -71, hoseM, { rz: -0.5 });                             // 花洒头
+
+    /* 西墙挂墙洗手盆 ＋ 龙头 ＋ 下水管：盆宽 48，从门口看靠左（南、靠近浴缸北沿 z=-76，间隙 2） */
+    const SZ = -102;                                                                    // 盆中心；南沿 -78，北沿 -126
+    basinWall(1, 33, SZ - 24, SZ + 24, 64, 76, 3, 11, 8, ceramicM, 1);
+    rblock(3, 31, 64, 67, SZ - 21, SZ + 21, ceramicM, 1.5);                             // 盆底
+    rblock(1, 14, 56, 64, SZ - 14, SZ + 14, ceramicM, 2);                               // 盆下托
+    cyl(1.4, 1.4, 0.3, 18, 67.2, SZ, chromeM, { cast: false });                         // 下水口
+    cyl(1.6, 1.6, 26, 6, 43, SZ, chromeM);                                              // 下水管
+    cyl(1.2, 1.4, 6, 3, 79, SZ, chromeM);                                               // 龙头立柱
+    cyl(0.8, 0.8, 7, 6.5, 81.5, SZ, chromeM, { rz: Math.PI / 2 });                      // 出水嘴（朝东）
+    [SZ - 10, SZ + 10].forEach(z => cyl(1.6, 1.6, 2.5, 3, 77.4, z, chromeM));           // 冷热把手
+    /* 镜子约 45×60 ＋ 镜下小台 ＋ 洗漱用品（与盆对齐，略靠浴缸一侧） */
+    block(1, 1.6, 110, 170, SZ - 22, SZ + 23, mat(0xd3d9d8, { metalness: 0.25, roughness: 0.06, envMapIntensity: 2.2 }), { cast: false });   // 镜面：不做真反射，用偏亮的冷灰加高光
+    rblock(1, 9, 103, 105.5, SZ - 21, SZ + 22, ceramicM, 0.8);
+    [[SZ - 14, 0x1f2a44], [SZ - 5, 0x2b2b2e], [SZ + 6, 0xf2f2f2], [SZ + 15, 0xe8d9c4]].forEach(([z, c]) =>
+      cyl(1.8, 1.8, 13, 5, 112, z, mat(c, { roughness: 0.4 })));
+    /* 南墙（浴缸长边那面）上的毛巾杆，在浴缸上方、靠西头（实拍）＋ 一条浅灰、一条米灰毛巾 */
+    cyl(1, 1, 58, 35, 172, BZ1 - 7, chromeM, { rz: Math.PI / 2 });
+    [7, 63].forEach(x => block(x - 1, x + 1, 170, 174, BZ1 - 8, BZ1 - 1, chromeM));
+    [[9, 27, 112, fabricMat(210, 4, 74, 3)], [36, 51, 124, fabricMat(32, 10, 62, 3)]].forEach(([x0, x1, yb, m]) =>
+      rblock(x0, x1, yb, 174, BZ1 - 9.6, BZ1 - 4.4, m, 1));
+    /* 北墙（进门右手边）上两层白色挂墙网篮（实拍），上层放洗发水瓶 */
+    const wireM = mat(0xf6f6f4, { roughness: 0.4 });
+    const basket = (x0, x1, y, d) => {
+      block(x0, x1, y, y + 0.6, BZ0 + 1, BZ0 + 1 + d, wireM);                          // 底
+      block(x0, x1, y, y + 7, BZ0 + d + 0.4, BZ0 + 1 + d, wireM);                      // 前栏
+      [x0, x1 - 0.6].forEach(x => block(x, x + 0.6, y, y + 7, BZ0 + 1, BZ0 + 1 + d, wireM));   // 两侧
+      for (let x = x0 + 4; x < x1 - 2; x += 4) block(x, x + 0.3, y, y + 7, BZ0 + d + 0.6, BZ0 + 1.2 + d, wireM);  // 竖条
+      [x0 + 3, x1 - 3].forEach(x => block(x - 0.6, x + 0.6, y + 7, y + 13, BZ0 + 1, BZ0 + 2, wireM));        // 挂钩
+    };
+    basket(6, 36, 146, 12);
+    basket(14, 44, 112, 12);
+    [[11, 0xf3f1ec, 19], [17, 0xf7f7f5, 21], [23, 0xe9e2d4, 17], [30, 0x2f6fae, 15]].forEach(([x, c, h]) =>
+      cyl(2.4, 2.4, h, x, 146.6 + h / 2, BZ0 + 7, mat(c, { roughness: 0.35 })));
+    [[20, 0xf2efe8, 13], [30, 0xe7e3da, 10]].forEach(([x, c, h]) =>
+      cyl(2.6, 2.6, h, x, 112.6 + h / 2, BZ0 + 7, mat(c, { roughness: 0.35 })));
+    /* 镜子上方西墙的圆形壁灯（实拍，不是吸顶灯）＋ 天花板上的换气扇 */
+    cyl(5.5, 5.5, 1.6, 1.8, 191, SZ - 8, ubM, { rz: Math.PI / 2 });                     // 灯座
+    const bl = new THREE.Mesh(new THREE.SphereGeometry(9, 28, 18),
+      mat(0xffffff, { emissive: 0xfff6e8, emissiveIntensity: 0.9, roughness: 0.3 }));
+    bl.scale.set(0.7, 1, 1); bl.position.set(7.5, 191, SZ - 8); scene.add(bl);
+    bl.userData.lightId = 'bath';
+    regLight('bath', '浴室壁灯', 'l-bath', [spot(12, 188, SZ - 8, 45000, 1.2, 330, 70, 0, -100)], [{ m: bl.material, max: 0.9 }]);
+    rblock(28, 56, 218.6, 220, -196, -172, ubM, 0.6, { cast: false });
+    for (let i = 0; i < 6; i++) block(31, 53, 218.4, 218.6, -193 + i * 3.6, -191.6 + i * 3.6, mat(0xc9ccce), { cast: false });
+    cyl(5, 5, 0.3, 60, 0.15, -96, steelM, { cast: false });                             // 地漏（洗漱区）
+
+    /* 浴室折叠门（折れ戸）：两扇白框磨砂板，北侧门框为轴、向浴室内折叠（不占走廊）；开着约 70°，开门正对西墙洗手盆 */
+    const frameM = mat(0xf4f4f1, { roughness: 0.35 });
+    casingX(130, 1, DZ0, DZ1, 200, frameM, 1);
+    block(122, 130, 0, 4, DZ0, DZ1, frameM, { cast: false });                           // 防水门槛
+    block(122, 130, 197, 200, DZ0, DZ1, frameM, { cast: false });                       // 上轨
+    const panelM = mat(0xe9edec, { transparent: true, opacity: 0.8, roughness: 0.3 });
+    const handleBarM = mat(0xf1ead9, { roughness: 0.35 });
+    const PW = (DZ1 - DZ0) / 2 - 0.5, XD = 124, FA = 70 * Math.PI / 180;               // 每扇宽、门轨 x、折叠角
+    const leaf = (px, pz, ang, handle) => swingDoor(px, pz, PW, 193, 2.5, ang, null, (put, w, h, t) => {
+      put(t - 1, h - 14, w - 6, 0, h / 2 + 4, w / 2, panelM);                         // 磨砂板
+      put(t + 0.4, h, 4, 0, h / 2 + 4, 2, frameM); put(t + 0.4, h, 4, 0, h / 2 + 4, w - 2, frameM);   // 白框
+      put(t + 0.4, 8, w, 0, 8, w / 2, frameM); put(t + 0.4, 8, w, 0, h, w / 2, frameM);
+      if (handle) [-1, 1].forEach(s => {                                                // 米白色横杆拉手（两面，实拍）
+        put(2, 2.4, 20, s * 3.4, 100, w - 14, handleBarM);
+        [w - 23, w - 5].forEach(z => put(3, 2, 2, s * 2.2, 100, z, handleBarM));
+      });
+    });
+    const l1 = leaf(XD, DZ0 + 0.5, -FA, true);                                          // 第一扇：从北门框转进浴室
+    const l2 = leaf(XD - PW * Math.sin(FA), DZ0 + 0.5 + PW * Math.cos(FA), FA, false); // 第二扇：折回门轨
+    /* 开合：角度 a = FA·t。第一扇绕北门框转 -a；第二扇的铰链跟着第一扇的自由边走，自己转 +a（自由边始终在门轨 x=XD 上）。
+       a = 0 时两扇共面封住门洞 */
+    regDoor('bath', '浴室折门', 'dr-bath', false, t => {
+      const a = FA * t;
+      l1.rotation.y = -a;
+      l2.position.set(XD - PW * Math.sin(a), 0, DZ0 + 0.5 + PW * Math.cos(a)); l2.rotation.y = a;
+    }, [l1, l2]);
+  }
+
+  /* ---------- 独立厕所（北侧，靠玄关）：x 0–122，z -290..-215（宽 75 = 马桶约 40 ＋ 左右各约 17.5）。白色日式马桶 ＋ 温水洗净便座，靠西墙、朝东（门口） ---------- */
+  {
+    const ZC = -252.5;                                                                  // 马桶中心线（房间南北居中）
+    rblock(4, 20, 30, 71.5, ZC - 21, ZC + 21, ceramicM, 3);                              // 水箱
+    rblock(4, 21.5, 71.3, 74.5, ZC - 22, ZC + 22, ceramicM, 1.4);                        // 水箱盖
+    cyl(2.2, 2.2, 0.6, 12.5, 74.7, ZC, chromeM, { cast: false });                        // 冲水按钮
+    rblock(8, 26, 0, 32, ZC - 14, ZC + 14, ceramicM, 4);                                 // 后身
+    /* 座便：平面是后平前圆的 D 形，往下逐渐收窄成底座 */
+    const dShape = (path, xb, xf, zc, hw) => {
+      const xm = xf - hw * 1.1, syc = -zc;
+      path.moveTo(xb, syc - hw); path.lineTo(xm, syc - hw);
+      path.absellipse(xm, syc, xf - xm, hw, -Math.PI / 2, Math.PI / 2, false);
+      path.lineTo(xb, syc + hw); path.lineTo(xb, syc - hw);
+      return path;
+    };
+    extrudeUp(dShape(new THREE.Shape(), 24, 60, ZC, 16), 0, 37, ceramicM, 2, { warp: (x, y, z) => {
+      const k = Math.min(1, Math.max(0, y / 30)), s = k * k * (3 - 2 * k);
+      return [22 + (x - 22) * (0.72 + 0.28 * s), y, ZC + (z - ZC) * (0.62 + 0.38 * s)];
+    } });
+    /* 温水洗净便座：D 形座圈 ＋ 后部的洗净机身 ＋ 竖起的盖子 ＋ 南侧的操作面板 */
+    const seat = dShape(new THREE.Shape(), 23.6, 61.2, ZC, 17.6);
+    seat.holes.push(new THREE.Path().absellipse(45, -ZC, 13, 11.6, 0, Math.PI * 2, false));
+    extrudeUp(seat, 37, 40, mat(0xf6f5f2, { roughness: 0.3 }), 0.8);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1, 40), mat(0x8fadb8, { roughness: 0.05, metalness: 0.1 }));
+    water.rotation.x = -Math.PI / 2; water.scale.set(12, 10.5, 1);
+    water.position.set(45, 37.15, ZC); water.receiveShadow = true; scene.add(water);
+    rblock(20, 31, 37, 46, ZC - 17, ZC + 17, ceramicM, 3);                               // 洗净机身
+    rblock(20.5, 23, 46, 84, ZC - 16, ZC + 16, mat(0xf6f5f2, { roughness: 0.3 }), 1.2);  // 竖起的盖子（靠着水箱）
+    rblock(24, 42, 38, 44, ZC + 17, ZC + 22, ceramicM, 1.5);                             // 侧边操作面板
+    [28, 32, 36].forEach(x => block(x, x + 2.4, 44, 44.3, ZC + 18.5, ZC + 20.5, mat(0x7fa6c4), { cast: false }));
+    /* 北墙（从门口看右手边）上的卷纸架，在马桶前沿附近（实拍）：白色带盖的那种 */
+    rblock(56, 72, 64, 72, -290, -283, mat(0xf3f2ee, { roughness: 0.35 }), 1.5);
+    cyl(5.5, 5.5, 11, 64, 62, -284.5, mat(0xfbfbf9, { roughness: 0.9 }), { rz: Math.PI / 2 });
+    /* 马桶上方贯通整面西墙的搁板（实拍：高约 175，上面放着收纳箱）[估算] */
+    rblock(0, 30, 173, 175, -290, -215, mat(0xf2efe8, { roughness: 0.5 }), 0.4);
+    rblock(4, 28, 175, 191, -270, -238, mat(0x2a2b2e, { roughness: 0.5 }), 0.8);       // 收纳箱（深色）
+    rblock(5, 27, 191, 199, -268, -240, mat(0xe8e2d6, { roughness: 0.7 }), 0.6);       // 收纳箱（浅色纸盒）
+    rblock(6, 26, 199, 209, -263, -245, mat(0xb8432f, { roughness: 0.6 }), 0.6);       // 收纳箱（红色）
+    /* 搁板左边（南头，从门口看）的清洁剂瓶罐和替换装（实拍）[示意] */
+    [[10, -222, 2.6, 22, 0xf2f2f0], [17, -224, 2.2, 18, 0x9fb7c9], [10, -230, 2.4, 16, 0xe8e4dc], [20, -231, 3, 12, 0xd8d2c6]].forEach(([x, z, r, h, c]) =>
+      cyl(r, r * 0.9, h, x, 175 + h / 2, z, mat(c, { roughness: 0.4 })));
+    rblock(4, 16, 175, 188, -236, -226, mat(0xf4f3ef, { transparent: true, opacity: 0.85, roughness: 0.3 }), 1.5);   // 塑料袋装的替换装
+    /* 厕所天花板（新加，俯视时淡出）＋ 小圆吸顶灯（新加）：小房间，聚光 intensity 4.5 万 → 地面照度约 0.8，墙面更亮 */
+    ceiling(0, 122, -290, -215);
+    const tl = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 3, 32),          // 扁圆吸顶灯（实拍）
+      mat(0xffffff, { emissive: 0xfff6e8, emissiveIntensity: 0.9, roughness: 0.3 }));
+    tl.position.set(80, H - 1.5, -252.5); scene.add(tl);
+    block(36, 54, H - 0.6, H, -262, -244, mat(0xe9e7e1, { roughness: 0.6 }), { cast: false });   // 换气口格栅
+    tl.userData.lightId = 'toilet';
+    regLight('toilet', '厕所灯', 'l-toilet', [spot(72, H - 6, -252.5, 45000, 0.95, 320)], [{ m: tl.material, max: 0.9 }]);
+
+    /* 厕所门：米木色（和卧室门、洗衣机门一样），门洞 z -284..-221（63 宽，两边只剩约 6 cm 墙），北侧铰链，向走廊开约 45°（关 = 0，贴门洞） */
+    casingX(130, 1, -284, -221, 200, beigeCasingM, 1);
+    casingX(122, -1, -284, -221, 200, beigeCasingM, 1);
+    const td = swingDoor(126, -283, 61, 198, 3.5, 45 * Math.PI / 180, beigeDoorM, (put, w, h, t) => {
+      put(t + 0.2, h - 12, 0.3, 0, h / 2 + 0.5, 21, grooveM);                          // 竖向装饰缝
+      put(t + 4, 4, 4, 0, 95, w - 6, leverM);                                           // 拉手底座
+      [-1, 1].forEach(s => put(1.6, 1.6, 11, s * (t / 2 + 2), 95, w - 11, leverM));     // 拉手（两面，朝铰链方向）
+    });
+    rblock(130, 131, 108, 120, -216, -208, mat(0xf7f6f2, { roughness: 0.4 }), 0.5);   // 门南侧墙上的开关面板（实拍）
+    regDoor('toilet', '厕所门', 'dr-toilet', false, t => { td.rotation.y = t * 45 * Math.PI / 180; }, [td]);
+  }
+
+  /* ---------- 厨房（东墙一线，柜门朝西）：x 255–315，z -200..-90，台面高 85 ----------
+     浅木色下柜门；炉下左侧（北）一扇小黑门；白色台面；南段水槽；两口煤气灶；白色抽油烟机；
+     水槽上方浅木色吊柜，吊柜下挂杆挂着平底锅、汤勺、漏勺、锅铲 */
+  {
+    const kWoodM = woodMat(28, 42, 64, { roughness: 0.5 });                             // 浅木色（偏暖的枫木色）
+    const carcM = mat(0xeeece6, { roughness: 0.55 }), ctM = mat(0xf6f6f3, { roughness: 0.3 });
+    const darkDoorM = mat(0x1b1c1e, { roughness: 0.35 });
+    const SZ0 = -146, SZ1 = -100, SX0 = 263, SX1 = 303;                                 // 水槽开口
+    block(259, W, 0, 9, -199, -91, mat(0xd9d5cc), { cast: false });                    // 内收踢脚
+    block(257, W, 9, 63, -200, -90, carcM);                                             // 柜体
+    block(257, W, 63, 82, -200, SZ0, carcM);
+    block(257, W, 63, 82, SZ1, -90, carcM);
+    block(257, SX0, 63, 82, SZ0, SZ1, carcM);
+    block(SX1, W, 63, 82, SZ0, SZ1, carcM);
+    /* 柜门：北段（炉下）上面一扇小黑门、下面一扇木门；南段（水槽下）一整扇木门 */
+    rblock(255.8, 257.2, 57, 81.5, -199.7, -170.3, darkDoorM, 0.5);
+    rblock(255.1, 255.9, 77, 78, -196, -188, steelM, 0.3);
+    rblock(255.8, 257.2, 10, 56.4, -199.7, -170.3, kWoodM, 0.5);
+    rblock(255, 255.9, 51.5, 52.7, -196, -184, steelM, 0.4);
+    rblock(255.8, 257.2, 10, 81.5, -169.7, -90.3, kWoodM, 0.5);
+    rblock(255, 255.9, 76.5, 77.7, -165, -149, steelM, 0.4);
+    /* 白色台面（开水槽洞）＋ 偏暗的不锈钢水槽 ＋ 单把手龙头 */
+    const ct = rrPath(new THREE.Shape(), 255.4, W - 0.4, -199.6, -90.4, 0.6);
+    ct.holes.push(rrPath(new THREE.Path(), SX0 + 1, SX1 - 1, SZ0 + 1, SZ1 - 1, 4));
+    extrudeUp(ct, 82, 85, ctM, 0.4);
+    const sinkM = mat(0xb4b9bd, { roughness: 0.34, metalness: 0.85 });   // 不锈钢水槽（实拍）
+    basinWall(SX0, SX1, SZ0, SZ1, 64, 85.3, 1.2, 4, 5, sinkM, 0.3);
+    block(SX0 + 1, SX1 - 1, 64, 65.5, SZ0 + 1, SZ1 - 1, sinkM, { cast: false });
+    cyl(2.4, 2.4, 0.3, 283, 65.7, -123, plinthM, { cast: false });
+    /* 单把手龙头：底座 ＋ 往上再弯回水槽的弯管出水嘴（实拍是弯管）＋ 后面的把手 */
+    cyl(2, 2.2, 5, 308, 87.5, -123, chromeM);
+    const spout = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(308, 89, -123), new THREE.Vector3(308, 101, -123), new THREE.Vector3(306.5, 106.5, -123),
+      new THREE.Vector3(302, 107, -123), new THREE.Vector3(299, 103.5, -123), new THREE.Vector3(298.6, 99.5, -123)]), 40, 0.95, 12), chromeM);
+    spout.castShadow = true; scene.add(spout);
+    cyl(1.2, 1.2, 1.4, 298.6, 98.8, -123, chromeM);                                     // 出水口
+    rblock(309, 314, 94, 95.6, -124.2, -121.8, chromeM, 0.6);                           // 把手（朝后）
+    fadable(block(313, W, 85, 150, -200, -90, mat(0xf5f4f0, { roughness: 0.3 }), { cast: false }), 1, 0);   // 白色墙板
+    /* 两口煤气灶：白色珐琅机身 ＋ 黑色前面板和旋钮 ＋ 黑色锅架 */
+    rblock(260, 311, 85, 93, -198, -154, mat(0xe9e8e4, { roughness: 0.35, metalness: 0.2 }), 1.2);
+    block(259.4, 260.2, 86, 92, -196, -156, darkDoorM, { cast: false });
+    const grateM = mat(0x161718, { roughness: 0.6 });
+    [-187, -165].forEach(z => {
+      cyl(4.2, 4.6, 1.6, 287, 93.8, z, mat(0x2a2b2d, { roughness: 0.5 }));
+      const gr = new THREE.Mesh(new THREE.TorusGeometry(8, 0.6, 6, 24), grateM);
+      gr.rotation.x = Math.PI / 2; gr.position.set(287, 95.2, z); gr.castShadow = true; scene.add(gr);
+      block(286.4, 287.6, 93, 95.8, z - 9, z - 5.5, grateM); block(286.4, 287.6, 93, 95.8, z + 5.5, z + 9, grateM);
+      block(278, 281.5, 93, 95.8, z - 0.6, z + 0.6, grateM); block(292.5, 296, 93, 95.8, z - 0.6, z + 0.6, grateM);
+      cyl(1.6, 1.6, 1.8, 259, 89, z, darkDoorM, { rz: Math.PI / 2 });                   // 旋钮
+    });
+    /* 白色抽油烟机（炉上方）＋ 到顶的排烟管罩 */
+    const hoodM = mat(0xf3f3f0, { roughness: 0.4, metalness: 0.1 });
+    rblock(270, W, 166, 198, -200, -152, hoodM, 1.5);
+    block(269.6, 270.3, 186, 191, -183, -169, mat(0xc9ccce), { cast: false });
+    block(288, W, 198, H, -194, -158, hoodM, { cast: false });
+    /* 浅木色吊柜（水槽上方）＋ 下沿拉手 ＋ 白色底板 */
+    rblock(280, W, 150, 232, -151, -91, kWoodM, 1);
+    block(281, W - 1, 149.4, 150.2, -150, -92, mat(0xf2f1ec), { cast: false });
+    rblock(279, 280.2, 155, 156.4, -146, -132, steelM, 0.4);
+    /* 吊柜下的 LED 灯条（新加）＋ 一盏朝台面斜照的聚光：离台面约 62 cm，intensity 1.2 万 → 台面照度约 3 */
+    const ledM = mat(0xffffff, { emissive: 0xfff1dc, emissiveIntensity: 1.2, roughness: 0.4 });
+    block(282, 284, 148.6, 149.4, -149, -93, ledM, { cast: false }).userData.lightId = 'kitchen';
+    regLight('kitchen', '厨房灯', 'l-kitchen', [spot(283, 147, -121, 12000, 1.15, 240, 274, 85, -121)], [{ m: ledM, max: 1.2 }]);
+    /* 吊柜下的黑色挂杆 ＋ S 钩，挂平底锅、汤勺、漏勺、锅铲 */
+    const rackM = mat(0x1c1c1e, { roughness: 0.5, metalness: 0.4 });
+    const utM = mat(0xc4c8cb, { roughness: 0.32, metalness: 0.9, side: THREE.DoubleSide });
+    block(287, 288.2, 145, 146.2, -149, -94, rackM);
+    [-147, -96].forEach(z => block(287, 288.2, 146, 149.4, z - 0.6, z + 0.6, rackM));
+    const hook = (z, yb) => block(287.3, 287.9, yb, 145, z - 0.3, z + 0.3, steelM);
+    hook(-140, 139);
+    block(286.8, 288.8, 123, 139.5, -141.2, -138.8, rackM);                              // 平底锅柄
+    const pan = new THREE.Mesh(new THREE.CylinderGeometry(12, 11, 3, 32), rackM);
+    pan.rotation.z = Math.PI / 2; pan.position.set(288, 111.5, -140); pan.castShadow = true; scene.add(pan);
+    const panRim = new THREE.Mesh(new THREE.TorusGeometry(12, 0.8, 8, 32), rackM);
+    panRim.rotation.y = Math.PI / 2; panRim.position.set(288, 111.5, -140); scene.add(panRim);
+    [[-128, 3.6], [-120, 4.6]].forEach(([z, r]) => {                                    // 汤勺、漏勺
+      hook(z, 142);
+      cyl(0.5, 0.5, 26, 287.6, 129, z, utM);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), utM);
+      bowl.position.set(287.6, 116 + r * 0.3, z); bowl.castShadow = true; scene.add(bowl);
+    });
+    hook(-111, 142);                                                                     // 锅铲
+    cyl(0.5, 0.5, 22, 287.6, 131, -111, utM);
+    block(287.2, 288, 110, 120, -114.5, -107.5, utM);
+  }
+
+  /* ---------- 冰箱（厨房南侧，靠卧室）：白色双门小冰箱，高 120，门朝走廊；顶上一台白色微波炉 ---------- */
+  {
+    const fM = mat(0xf4f3ef, { roughness: 0.35, metalness: 0.05 });
+    rblock(262, 314, 1, 120, -77, -19, fM, 2.5);                                        // 箱体
+    block(263, 312, 0, 1.2, -75, -21, plinthM, { cast: false });
+    rblock(259.2, 262.4, 80, 119.4, -76.6, -19.4, fM, 1.2);                             // 上门（冷冻）
+    rblock(259.2, 262.4, 2, 79.2, -76.6, -19.4, fM, 1.2);                               // 下门（冷藏）
+    block(258.9, 259.4, 82, 96, -76, -73.5, mat(0xd2d1cc), { cast: false });           // 门边的竖向拉手凹位
+    block(258.9, 259.4, 60, 77, -76, -73.5, mat(0xd2d1cc), { cast: false });
+    block(258.9, 259.3, 110, 112, -50, -42, mat(0xa8aaac), { cast: false });           // 小铭牌
+    /* 微波炉：门朝西，观察窗在北、操作面板在南 */
+    const mwM = mat(0xf6f6f4, { roughness: 0.35 });
+    rblock(268, 312, 120, 148, -72, -24, mwM, 1.5);
+    rblock(267.2, 268.4, 121.5, 146.5, -71.4, -37, mwM, 0.6);                           // 门
+    block(266.9, 267.3, 126, 142, -67, -42, blackGlassM, { cast: false });              // 观察窗
+    block(267.5, 268.1, 138, 142, -34, -27, blackGlassM, { cast: false });              // 显示屏
+    for (let i = 0; i < 4; i++) block(267.5, 268.1, 124 + i * 3.4, 126 + i * 3.4, -34, -27, mat(0xbfc2c4), { cast: false });
+    for (let i = 0; i < 6; i++) block(285, 305, 127 + i * 2.6, 128 + i * 2.6, -24.15, -23.85, mat(0x9a9c9e), { cast: false });   // 侧面散热格栅
+  }
+
+  /* ---------- 洗衣机凹室（厨房北侧、靠玄关）：x 252–315，z -290..-200，米木色门（开着一半）＋ 墙上水龙头 ---------- */
+  {
+    fadable(block(252, W, 0, H, -290, -286, wallMat, { cast: false }), 0, -1);         // 北隔墙
+    fadable(block(252, W, 0, H, -204, -200, wallMat, { cast: false }), 0, 1);          // 南隔墙（和厨房之间）
+    fadable(block(252, 255, 0, H, -286, -280, wallMat, { cast: false }), -1, 0);       // 门洞两侧
+    fadable(block(252, 255, 0, H, -210, -204, wallMat, { cast: false }), -1, 0);
+    fadable(block(252, 255, 200, H, -280, -210, wallMat, { cast: false }), -1, 0);     // 门洞上方
+    casingX(252, -1, -280, -210, 200, beigeCasingM, -1);
+    /* 米木色门：北侧铰链，向走廊拉开约 65°（实拍里手正拉着这扇门） */
+    const wd = swingDoor(253.5, -279, 68, 198, 3, -65 * Math.PI / 180, beigeDoorM, (put, w, h, t) => {
+      put(t + 0.2, h - 12, 0.3, 0, h / 2 + 0.5, 22, grooveM);
+      [-1, 1].forEach(s => put(2.2, 7, 2, s * (t / 2 + 1), 100, w - 5, leverM));        // 小拉手（两面）
+    });
+    regDoor('washer', '洗衣机门', 'dr-washer', false, t => { wd.rotation.y = -t * 65 * Math.PI / 180; }, [wd]);   // 关 = 0 封住凹室口
+    /* 东墙上的洗衣机水龙头 ＋ 进水软管；南隔墙上的插座 */
+    /* 洗衣机用止水栓（实拍）：东墙上的镀铬水龙头——墙座 ＋ 横向阀体 ＋ 顶上的扁把手 ＋ 朝下的出水口和快接头 */
+    cyl(3.2, 3.2, 1.2, 314.4, 120, -246, chromeM, { rz: Math.PI / 2 });                // 墙座
+    cyl(1.7, 1.7, 9, 309.5, 120, -246, chromeM, { rz: Math.PI / 2 });                  // 阀体
+    cyl(1, 1, 3, 308, 122.5, -246, chromeM);                                            // 把手轴
+    rblock(306.6, 309.4, 124, 125.2, -251, -241, chromeM, 0.5);                         // 扁把手
+    cyl(1.4, 1.4, 6, 305.6, 116.5, -246, chromeM);                                      // 出水口（朝下）
+    cyl(2.2, 2.2, 3.2, 305.6, 112.4, -246, chromeM);                                    // 快接头
+    const inHose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(305.6, 111, -246), new THREE.Vector3(306, 101, -244), new THREE.Vector3(304, 92, -240)]), 16, 0.8, 8),
+      mat(0xf2f2f0, { roughness: 0.5 }));
+    scene.add(inHose);
+    block(300, 308, 118, 130, -204.6, -204, mat(0xf6f5f1, { roughness: 0.4 }), { cast: false });
+    /* 洗衣机：上开盖波轮式，银色机身 ＋ 黑色顶盖，放在白色防水盘里 */
+    basinWall(255, W, -282, -215, 0, 5, 3, 3, 4, mat(0xf4f4f2, { roughness: 0.5 }), 0.6);   // 防水盘
+    block(258, W - 3, 0, 1.5, -279, -218, mat(0xe9e9e6), { cast: false });
+    const silverM = mat(0xb8bbbe, { roughness: 0.35, metalness: 0.55 });
+    const lidM = mat(0x16171a, { roughness: 0.25, metalness: 0.2 });
+    rblock(262, 311, 5, 86, -273, -224, silverM, 3);                                    // 银色机身
+    rblock(261.5, 311.5, 84, 90, -273.5, -223.5, lidM, 2);                              // 黑色顶框
+    rblock(275, 309, 89.5, 91.6, -270, -227, lidM, 1.5);                                // 上开盖
+    block(279, 287, 91.5, 91.9, -259, -238, mat(0x2c2d31), { cast: false });           // 盖上的把手凹槽
+    rblock(263, 273, 89.5, 90.8, -270, -227, mat(0x24252a, { roughness: 0.3 }), 0.3);   // 前沿操作面板
+    for (let i = 0; i < 6; i++) block(266, 269, 90.8, 91.1, -266 + i * 6, -263.5 + i * 6, mat(0xdadcdf), { cast: false });
+  }
+
+  /* ---------- 玄关：浅色入户门（顶上闭门器）＋ 西墙通壁鞋柜（进门右手，整面墙，两扇平开门） ---------- */
+  {
+    const doorM = mat(0xe9e5dc, { roughness: 0.5 }), metalM = mat(0xb8bcbf, { metalness: 0.8, roughness: 0.3 });
+    /* 入户门：绕东侧铰链（x=230，门扇室内面 z=NZ-2）转，向内（朝南、玄关里）开 85°；拉手（西侧）和闭门器都在门扇上。
+       组内坐标 = 房间坐标减去铰链点 (230, NZ-2)，数值和原来的静态门一致 */
+    const entry = collect(230, NZ - 2, () => {
+      fadable(block(150, 230, 0, 200, NZ - 6, NZ - 2, doorM, { cast: false }), 0, -1);   // 门扇
+      cyl(2.2, 2.2, 6, 157, 95, NZ + 1, metalM, { rx: Math.PI / 2 });                    // 拉手
+      block(156, 170, 94, 96.4, NZ + 3, NZ + 5, metalM);
+      block(172, 198, 191, 197, NZ - 2, NZ + 4, metalM);                                 // 闭门器
+      block(186, 212, 194, 196, NZ + 3, NZ + 5.5, metalM);
+      /* 门内侧的两个挂钩（实拍：拉手右边、齐肩高，一个挂着帽子）*/
+      [[194, 152], [204, 158]].forEach(([x, y]) => {
+        block(x - 0.8, x + 0.8, y - 2, y + 2, NZ - 2, NZ - 0.6, metalM);
+        block(x - 0.5, x + 0.5, y - 2, y - 1, NZ - 0.6, NZ + 1.8, metalM);
+        block(x - 0.5, x + 0.5, y - 2, y + 0.6, NZ + 1.2, NZ + 1.8, metalM);
+      });
+    });
+    regDoor('entry', '入户门', 'dr-entry', false, t => { entry.rotation.y = t * 85 * Math.PI / 180; }, [entry]);
+    /* 鞋柜：进门右手＝西墙（管井东侧 x=122）。沿玄关整面西墙（z NZ..-290，约 100 cm）；
+       进深 28 cm，收到入户门西框 x=150，不挡门。高度 210 cm（接近门高，不到层高 240）——
+       按「整面墙鞋柜」做成通高柜，而不是原来的 100 cm 矮柜。米木色，两扇平开门。 */
+    const x0 = 122, x1 = 150, zb = NZ + 1, zt = -291, mid = (zb + zt) / 2, shH = 210;
+    const shoeInM = woodMat(40, 10, 88, { roughness: 0.65 });                          // 近乎白米色（实拍）
+    const shoeDoorM = woodMat(40, 9, 91, { roughness: 0.55 });                          // 门板：白米色，木纹很淡
+    block(x0, x1, 0, 6, zb, zt, mat(0xd8d4cc), { cast: false });                        // 踢脚
+    block(x0, x0 + 2.5, 6, shH, zb, zt, shoeInM);                                       // 背板
+    block(x0, x1 - 2.5, 6, shH, zb, zb + 2.2, shoeInM);                                 // 北侧板
+    block(x0, x1 - 2.5, 6, shH, zt - 2.2, zt, shoeInM);                                 // 南侧板
+    block(x0, x1 - 2.5, shH - 3, shH, zb, zt, shoeInM);                                 // 顶板
+    block(x0 + 2.5, x1 - 2.5, 6, 7.2, zb + 2, zt - 2, shoeInM);                         // 底板
+    block(x0 + 2.5, x1 - 2.5, 104, 106, zb + 2, zt - 2, shoeInM);                       // 中隔板
+    const dw = mid - zb - 0.5, dh = shH - 8, dt = 2.4, open = 22 * Math.PI / 180;
+    const doorExtra = (put, w, h, t) => {
+      put(t + 1.6, 2.4, 2.4, 0, 100, w - 3.2, leverM);                                 // 门缝边上的小方扣（实拍）
+    };
+    const sn = swingDoor(x1 - 1.2, zb + 0.3, dw, dh, dt, open, shoeDoorM, doorExtra);   // 北扇：北侧铰链，向内开
+    const ss = swingDoor(x1 - 1.2, zt - 0.3, dw, dh, dt, Math.PI - open, shoeDoorM, doorExtra);   // 南扇：南侧铰链，向内开
+    /* 两扇联动：关 = 北扇 0、南扇 π（共面封住柜口），开 = 现在的 22°（再大会挡路 / 挡镜头） */
+    regDoor('shoe', '鞋柜', 'dr-shoe', false, t => { sn.rotation.y = open * t; ss.rotation.y = Math.PI - open * t; }, [sn, ss]);
+  }
+
+  /* 走廊西墙（浴室外墙）上、浴室门和卧室门之间的白色面板（实拍：浴室换气干燥 / 热水器遥控）＋ 旁边的开关 */
+  {
+    const plateM = mat(0xf7f6f2, { roughness: 0.4 });
+    rblock(130, 131.6, 127, 141, -44, -31, plateM, 0.6);
+    block(131.6, 131.8, 134, 139, -42, -33, mat(0x2a3238, { roughness: 0.2 }), { cast: false });   // 显示屏
+    [-41, -38, -35].forEach(z => block(131.6, 132, 129, 131, z - 1, z + 1, mat(0xdadbd6)));        // 按钮
+    rblock(130, 131.4, 121, 133, -26, -19, plateM, 0.5);                                         // 开关面板
+  }
+  label('', 61, 110, -110, 'est');
+  label('', 70, 110, -252, 'est');
+  label('', 185, 10, -150, 'est');
+  label('', 285, 110, -125, 'est');
+  label('', 285, 165, -48, 'est');
+  label('', 285, 120, -248, 'est');
+  label('', 200, 10, -340, 'est');
 }
-label('[估算] 整体浴室', 61, 110, -110, 'est');
-label('[估算] 厕所', 70, 110, -252, 'est');
-label('[估算] 走廊', 185, 10, -150, 'est');
-label('[估算] 厨房', 285, 110, -125, 'est');
-label('[估算] 冰箱 ＋ 微波炉', 285, 165, -48, 'est');
-label('[估算] 洗衣机凹室', 285, 120, -248, 'est');
-label('[估算] 玄关', 200, 10, -340, 'est');
 
 /* ---------- 视角 ---------- */
 const views = {
-  iso:     { p: [-520, 650, 800],  t: [90, 20, 150] },
-  top:     { p: [90, 1250, 181],   t: [90, 0, 180] },
+  iso:     BEDROOM_ONLY ? { p: [-420, 530, 600], t: [W / 2, 70, D / 2] }
+                        : { p: [-520, 650, 800], t: [90, 20, 150] },
+  top:     BEDROOM_ONLY ? { p: [W / 2, 790, D / 2 + 1], t: [W / 2, 0, D / 2] }
+                        : { p: [90, 1250, 181], t: [90, 0, 180] },
   inside:  { p: [238, 165, 108],   t: [95, 55, 285] },
   desk:    { p: [250, 225, 150],   t: [38, 86, 80] },
   balcony: { p: [200, 170, 760],   t: [150, 70, 120] },
@@ -2420,7 +2397,7 @@ viewBtns.forEach(b => b.addEventListener('click', () => {
 renderer.domElement.addEventListener('pointerdown', () => { tween = null; });
 
 let autoHide = true, showLabels = true;
-const btnWall = document.getElementById('btnWall'), btnLabel = document.getElementById('btnLabel');
+const btnWall = document.getElementById('btnWall'), btnLabel = null;
 const btnChair = document.getElementById('btnChair');
 const btnProj = document.getElementById('btnProj'), btnTV = document.getElementById('btnTV');
 const btnBed = document.getElementById('btnBed'), btnAO = document.getElementById('btnAO');
@@ -2429,6 +2406,7 @@ const setNm = (b, t) => { b.querySelector('.nm').textContent = t; };   // 卡片
 const eastInfo = document.getElementById('eastInfo');
 function eastHint() {
   const hasTvDesk = !!furnById('tv');
+  if (!eastInfo) return;
   eastInfo.textContent = state.proj
     ? (hasTvDesk
       ? '投影模式：电视收起，PS5 改横放，房间灯光调暗。电视在 y84–136，会挡住画面（y100–200）的下半，所以和投影只能二选一。主椅拉出时可能挡到光束一角。'
@@ -2461,12 +2439,6 @@ btnChair.addEventListener('click', () => {
   save();
 });
 btnWall.addEventListener('click', () => { autoHide = !autoHide; btnWall.classList.toggle('on', autoHide); invalidate(); });
-btnLabel.addEventListener('click', () => {
-  showLabels = !showLabels; btnLabel.classList.toggle('on', showLabels);
-  labelObjs.forEach(o => { o.visible = showLabels; });
-  updateOverlays();
-  invalidate();
-});
 btnAO.classList.toggle('on', gtao.enabled);
 btnAO.addEventListener('click', () => {
   gtao.enabled = !gtao.enabled;
@@ -2494,7 +2466,7 @@ function updateSheetOffset() {
   if (NARROW.matches) {
     cover = document.getElementById('tabs').getBoundingClientRect().height;
     if (document.body.classList.contains('open')) {
-      const panel = document.getElementById(document.body.dataset.tab === 'list' ? 'right' : 'top');
+      const panel = document.getElementById('top');
       cover = Math.max(cover, h - panel.getBoundingClientRect().top);
     }
   }
@@ -2522,8 +2494,9 @@ NARROW.addEventListener('change', () => {                   // 切到窄屏时�
   document.querySelectorAll('[data-fold]').forEach(b => { b.textContent = '收起'; });
 });
 /* 面板 / 标签栏上的滑动只滚动面板，不传给 3D 视角控制（面板本来就不在画布里，这里再保险一层） */
-['top', 'right', 'tabs', 'help'].forEach(id => {
+['top', 'tabs', 'help'].forEach(id => {
   const el = document.getElementById(id);
+  if (!el) return;
   ['pointerdown', 'touchstart', 'touchmove', 'wheel'].forEach(t => el.addEventListener(t, e => e.stopPropagation(), { passive: true }));
 });
 
@@ -2593,7 +2566,7 @@ function simpleDesk(dx, dz, h, topM, t4) {
 }
 const FT = {                                                // 家具类型（hx / hz = 未旋转时的半宽，x / z 方向）
   bed:     { name: '床', ic: 'f-bed', hx: 97.5, hz: 70, main: 'bed', def: { x: 97.5, z: 238 }, mainGroup: bedG, proto: BED_PROTO },
-  desk:    { name: '主桌 UTESPELARE', ic: 'f-desk', hx: DD / 2, hz: DL / 2, main: 'desk', unique: true, fixed: true,
+  desk:    { name: '主桌', ic: 'f-desk', hx: DD / 2, hz: DL / 2, main: 'desk', unique: true, fixed: true,
              def: { x: 3 + DD / 2, z: DL / 2 }, mainGroup: deskG },
   desk70:  { name: '主桌 160×70', ic: 'f-desk70', hx: 35, hz: 80, make: () => simpleDesk(70, 160, DH, deskBlackM, false) },
   desk120: { name: '书桌 120×60', ic: 'f-desk120', hx: 30, hz: 60, make: () => simpleDesk(60, 120, 72, FM.oak, true) },
@@ -2630,7 +2603,7 @@ const FT = {                                                // 家具类型（hx
       const vase = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4, 16, 20), FM.pot);
       const zV = z0 + t + 0 * (cell + t) + cell / 2, yV = t + 2 * (cell + t);
       vase.position.set(0, yV + 9, zV); vase.castShadow = true; g.add(vase);
-      const o = label('收纳格 112×39 · 高 112（3×3）', 0, ht + 10, 0);
+      const o = label('', 0, ht + 10, 0);
       scene.remove(o); g.add(o);
       return g;
     } },
@@ -2641,18 +2614,18 @@ const FT = {                                                // 家具类型（hx
     lbox(g, -1.5, 1.5, 1.5, 10, -3, 3, dark);                               // 立柱
     const scr = lbox(g, -3, 3, 10, 62, -45, 45, dark);
     addScreen(scr, 'x', -1, 'tv');
-    const o = label('40 寸电视 [占位] 约 90×52', 0, 70, 0);
+    const o = label('', 0, 70, 0);
     scene.remove(o); g.add(o);
     return g;
   } },
-  ps5: { name: 'PS5', ic: 'f-ps5', hx: 14, hz: 8, make: () => {              // 竖放约 39×10×26，带小底座
+  ps5: { name: '游戏机', ic: 'f-ps5', hx: 14, hz: 8, make: () => {              // 竖放约 39×10×26，带小底座
     const g = new THREE.Group();
     const base = new THREE.Mesh(new THREE.CylinderGeometry(5, 6, 1.5, 24), ps5B);
     base.position.y = 0.75; base.castShadow = true; g.add(base);
     rbox(g, -9, 9, 2, 37, -3.4, 3.4, ps5B, 1.2);
     [-5, 5].forEach(z => rbox(g, -12, 12, 1.5, 40, z - 0.8, z + 0.8, ps5W, 3));
     lbox(g, -9.2, -8.8, 10, 30, -2, 2, ps5Led).castShadow = false;
-    const o = label('PS5 [占位] 竖放', 0, 46, 0);
+    const o = label('', 0, 46, 0);
     scene.remove(o); g.add(o);
     return g;
   } },
@@ -2907,7 +2880,6 @@ function updateOverlays() {
   passStrip.position.set((195 + x1) / 2, 0.4, (168 + 308) / 2);
   if (passLabel) {
     passLabel.position.set((195 + x1) / 2, 6, 285);
-    if (passLabel.element) passLabel.element.textContent = `去阳台的通道 ${Math.round(w)} cm：不放椅子，畅通`;
   }
   passStrip.visible = ok; passLabel.visible = ok && showLabels;
   invalidate();
@@ -2997,7 +2969,8 @@ function setAllDoors(v) { Object.values(DOORS).forEach(d => { d.open = v; }); re
 
 /* ---------- 持久化：一个 localStorage key，存门、灯（含日光）、主椅拉出/收进、家具列表 ----------
    读的时候校验版本、类型、id、数值；任何一项不对就整份丢掉、用默认布局，保证坏数据不会把首屏弄崩 */
-const SAVE_KEY = 'minamiazabu202-room-v2', SAVE_V = 2, SAVE_KEY_OLD = 'minamiazabu202-room-v1';
+const SAVE_KEY = BEDROOM_ONLY ? 'minamiazabu202-bedroom-v2' : 'minamiazabu202-room-v2';
+const SAVE_V = 2, SAVE_KEY_OLD = 'minamiazabu202-room-v1';
 /* 门的默认状态改过一次（现在只有卧室门默认开）：存档里门的版本对不上就不用旧的门状态，改用新默认；灯、椅子、家具照常恢复 */
 const DOOR_DEF_V = 2;
 let saveReady = false;                                       // 启动完成前不写，免得默认布局把存档盖掉
@@ -3021,7 +2994,7 @@ function readSaved() {
   try {
     let s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     /* v1 存档（默认还是电视桌）只迁门 / 灯 / 椅子，家具用新默认，免得把收纳格盖掉 */
-    if (!s) {
+    if (!s && !BEDROOM_ONLY) {
       const old = JSON.parse(localStorage.getItem(SAVE_KEY_OLD) || 'null');
       if (old && typeof old === 'object') return { list: null, ...parseSaveDoorsLights(old) };
       return null;
@@ -3130,7 +3103,9 @@ const doorCardsEl = document.getElementById('doorCards'), lightCardsEl = documen
 const furnPlacedEl = document.getElementById('furnPlaced'), furnCatEl = document.getElementById('furnCat');
 const furnRotEl = document.getElementById('furnRot'), furnDelEl = document.getElementById('furnDel'), furnInfoEl = document.getElementById('furnInfo');
 ['bedroom', 'entry', 'toilet', 'bath', 'washer', 'shoe', 'wardrobe', 'balcony'].forEach(id => {
-  const d = DOORS[id], b = card(d.ic, d.name);
+  const d = DOORS[id];
+  if (!d) return;
+  const b = card(d.ic, d.name);
   b.dataset.door = id;
   b.addEventListener('click', () => toggleDoor(id));
   doorCardsEl.appendChild(b);
@@ -3170,7 +3145,7 @@ function refreshFurnUI() {
   furnCatEl.querySelectorAll('[data-cat]').forEach(b => {
     const dis = b.dataset.cat === 'desk' && hasDesk;
     b.disabled = dis;
-    b.title = b.dataset.cat === 'desk' ? (dis ? '主桌（UTESPELARE 桌搭）已经在了' : '恢复主桌（UTESPELARE，含桌面物品、桌下推车和走线），回默认位置') : '';
+    b.title = b.dataset.cat === 'desk' ? (dis ? '主桌已经在了' : '恢复主桌（含桌面物品、桌下推车和走线），回默认位置') : '';
   });
   const f = selId && furnById(selId);
   furnRotEl.disabled = !f || FT[f.type].fixed;
@@ -3198,22 +3173,26 @@ btnEdit.addEventListener('click', () => setEdit(!editMode));
 
 /* ===================================================================
    室内漫游
-   - 进入：相机落到「进门」站位，视野角放大；视角控制器停用，拖动 = 原地转头
+   - 进入：相机落到起始站位，视野角放大；视角控制器停用，拖动 = 原地转头
    - 走动：W A S D / 方向键、屏幕上的「前进 / 后退」、滚轮、点地面走过去
    - 碰撞：在膝盖和胸口两个高度往前打射线，前面 24 cm 内有墙 / 门扇 / 家具就不走（会先试着贴着滑）
    - 门和灯照常点；墙体自动隐藏停用（人在屋里，墙必须都在）
    =================================================================== */
-const WALK_SPOTS = [
+const NORTH_WALK_SPOTS = [
   ['进门', 190, -352, Math.PI],
   ['走廊', 190, -190, Math.PI],
   ['厨房', 178, -140, Math.PI / 2],
   ['浴室', 100, -140, -Math.PI / 2],
   ['厕所', 150, -250, -Math.PI / 2, -0.3],
   ['洗衣机', 214, -246, Math.PI / 2, -0.28],                  // 走廊里正对洗衣机凹室口                   // 站在门口往里看（厕所太小，站进去只能看到马桶）
+];
+const BEDROOM_WALK_SPOTS = [
   ['卧室门口', 185, 32, Math.PI],
   ['书桌前', 150, DL / 2, -Math.PI / 2, -0.42],
   ['窗边', 225, 285, -0.65],
 ];
+const WALK_SPOTS = BEDROOM_ONLY ? BEDROOM_WALK_SPOTS : [...NORTH_WALK_SPOTS, ...BEDROOM_WALK_SPOTS];
+const WALK_START = BEDROOM_ONLY ? BEDROOM_WALK_SPOTS[0] : NORTH_WALK_SPOTS[1];
 const btnWalk = document.getElementById('btnWalk'), walkSpotsEl = document.getElementById('walkSpots');
 /* 漫游用广角（接近手机超广角镜头）：横屏竖向 84°（横向约 110°），竖屏竖向 100°（横向约 57°） */
 const walkFov = () => (camera.aspect < 0.8 ? 100 : 84);
@@ -3248,8 +3227,8 @@ function setWalk(on, silent) {                               // silent：由 go(
     if (NARROW.matches) setTab(document.body.dataset.tab, false);
     viewFov = walkFov();
     camera.fov = viewFov; camera.updateProjectionMatrix();
-    const [, x, z, yaw] = WALK_SPOTS[1];                      // 从走廊开始：一进来就能看到厨房、浴室和卧室门
-    walkFly(x, z, yaw, -0.06, true);
+    const [, x, z, yaw, pitch] = WALK_START;
+    walkFly(x, z, yaw, pitch, true);
   } else {
     controls.enabled = true;
     camera.rotation.order = 'XYZ';
@@ -3265,6 +3244,10 @@ const walkSolid = o => o.isMesh && !o.userData.noPick && !Array.isArray(o.materi
   !(o.material.transparent && o.material.opacity < 0.12);
 /* 从 (x, z) 沿单位方向 (dx, dz) 走 dist，会不会撞上东西 */
 function walkBlocked(x, z, dx, dz, dist) {
+  if (BEDROOM_ONLY) {
+    const nextX = x + dx * dist, nextZ = z + dz * dist;
+    if (nextX < 10 || nextX > W - 10 || nextZ < 10 || nextZ > D - 10) return true;
+  }
   _wd.set(dx, 0, dz);
   for (const y of [35, 105]) {
     wray.set(_wo.set(x, y, z), _wd);
